@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Giá Khách Hàng - Partner Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .review-card {
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+
+        .star-rating {
+            color: #ffc107;
+        }
+
+        .response-box {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid #198754;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-yellow-green bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-star-fill fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-yellow-green text-transparent bg-clip-text">Đánh Giá Từ
+                                    Khách</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">GUEST VOICES</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Lắng nghe ý kiến phản hồi và cải thiện chất lượng dịch
+                                vụ homestay.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    .bg-yellow-green {
+                        background: linear-gradient(135deg, #ffc107 0%, #198754 100%);
+                    }
+
+                    .bg-gradient-yellow-green {
+                        background: linear-gradient(135deg, #ffc107 0%, #198754 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+
+                <!-- Alerts -->
+                <div th:if="${message}"
+                    class="alert alert-success border-0 shadow-sm alert-dismissible fade show rounded-4 mb-4">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${message}"></span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12" th:each="review : ${reviews}">
+                        <div class="card p-4 review-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3">
+                                        <i class="bi bi-person fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0" th:text="${review.user?.fullName ?: 'Khách hàng'}">Name
+                                        </h6>
+                                        <small class="text-muted"
+                                            th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="star-rating mb-1">
+                                        <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                                            <i th:class="${i <= review.rating ? 'bi bi-star-fill' : 'bi bi-star'}"></i>
+                                        </th:block>
+                                    </div>
+                                    <span class="badge bg-light text-dark border fw-normal"
+                                        th:text="${review.homestay?.name}">Homestay</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-dark mb-0" th:text="${review.comment}">Nội dung đánh giá...</p>
+                            </div>
+
+                            <!-- Host Response -->
+                            <div th:if="${review.hostResponse != null}" class="response-box mb-2">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-reply-fill text-success me-2"></i>
+                                    <small class="fw-bold text-success text-uppercase">Phản hồi của bạn</small>
+                                    <small class="text-muted ms-auto"
+                                        th:text="${#temporals.format(review.hostResponseAt, 'dd/MM/yyyy')}"></small>
+                                </div>
+                                <p class="mb-0 small" th:text="${review.hostResponse}">Nội dung phản hồi...</p>
+                            </div>
+
+                            <!-- Response Form -->
+                            <div th:if="${review.hostResponse == null}" class="mt-3">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3" type="button"
+                                    data-bs-toggle="collapse" th:data-bs-target="'#respond-' + ${review.id}">
+                                    <i class="bi bi-chat-dots me-1"></i> Phản hồi
+                                </button>
+                                <div class="collapse mt-3" th:id="'respond-' + ${review.id}">
+                                    <form th:action="@{/homestay/reviews/{id}/respond(id=${review.id})}" method="post">
+                                        <textarea name="response" class="form-control rounded-4 mb-2" rows="2"
+                                            placeholder="Nhập lời cảm ơn hoặc giải đáp thắc mắc của khách..."></textarea>
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-4">Gửi
+                                                phản hồi</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(reviews)}" class="col-12 text-center py-5 text-muted">
+                        <i class="bi bi-chat-square-dots fs-1 d-block mb-3"></i> Chưa có đánh giá nào cho các homestay
+                        của bạn.
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

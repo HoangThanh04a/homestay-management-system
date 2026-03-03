@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="chatbot">
+    <!-- Chatbot Bubble (General Assistant) -->
+    <div id="chatbot-bubble" class="chatbot-bubble main-bubble">
+        <i class="bi bi-chat-dots-fill"></i>
+        <div class="bubble-tooltip">Hỗ trợ 24/7</div>
+    </div>
+
+    <!-- Weather Bubble (Dedicated Weather) -->
+    <div id="weather-bubble" class="chatbot-bubble weather-bubble">
+        <i class="bi bi-cloud-sun-fill"></i>
+        <div class="bubble-tooltip">Xem thời tiết</div>
+    </div>
+
+    <!-- Chatbot Window -->
+    <div id="chatbot-window" class="chatbot-window hided">
+        <div class="chat-header main-header">
+            <div class="d-flex align-items-center">
+                <div class="chat-avatar">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="ms-3">
+                    <h6 class="mb-0 fw-bold">TripAI Assistant</h6>
+                    <small class="text-success dot-online">Đang trực tiếp</small>
+                </div>
+            </div>
+            <button id="close-chat" class="btn-close-chat">
+                <i class="bi bi-dash-lg"></i>
+            </button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            <div class="message ai-message">
+                Chào bạn! Tôi là trợ lý ảo TripAI. Tôi có thể giúp gì cho bạn trong việc tìm kiếm Homestay hôm nay?
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." autocomplete="off">
+                <button id="send-chat" class="btn-send">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Window -->
+    <div id="weather-window" class="chatbot-window hided">
+        <div class="chat-header weather-header">
+            <div class="d-flex align-items-center">
+                <div class="chat-avatar weather-icon">
+                    <i class="bi bi-cloud-sun"></i>
+                </div>
+                <div class="ms-3">
+                    <h6 class="mb-0 fw-bold">Dự Báo Thời Tiết</h6>
+                    <small class="text-info dot-online">Cập nhật thời gian thực</small>
+                </div>
+            </div>
+            <button id="close-weather" class="btn-close-chat">
+                <i class="bi bi-dash-lg"></i>
+            </button>
+        </div>
+
+        <div id="weather-messages" class="chat-messages">
+            <div class="message ai-message">
+                Chào bạn! Bạn muốn xem thời tiết ở thành phố nào? (Ví dụ: Đà Lạt, Hà Nội, Hội An...)
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <input type="text" id="weather-input" placeholder="Nhập tên thành phố..." autocomplete="off">
+                <button id="send-weather" class="btn-send btn-weather-send">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .chatbot-bubble {
+            position: fixed;
+            bottom: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2000;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-bubble {
+            right: 30px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+
+        .weather-bubble {
+            right: 105px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+        }
+
+        .bubble-tooltip {
+            position: absolute;
+            top: -40px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .chatbot-bubble:hover .bubble-tooltip {
+            opacity: 1;
+        }
+
+        .chatbot-bubble:hover {
+            transform: scale(1.1) translateY(-5px);
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 550px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 2000;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            transform-origin: bottom right;
+        }
+
+        .chatbot-window.hided {
+            transform: scale(0) translate(50px, 50px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .chat-header {
+            padding: 18px 22px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        .weather-header {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dot-online::before {
+            content: '●';
+            margin-right: 5px;
+            font-size: 9px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .btn-close-chat {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: white;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: #6366f1;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .weather-user-message {
+            background: #0ea5e9;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .chat-input-wrapper {
+            background: #f1f5f9;
+            border-radius: 100px;
+            display: flex;
+            padding: 4px 4px 4px 18px;
+            align-items: center;
+        }
+
+        .chat-input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px 0;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .btn-send {
+            width: 36px;
+            height: 36px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-weather-send {
+            background: #0ea5e9;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+            padding: 5px 0;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1.0);
+            }
+        }
+
+        .chat-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .chat-card-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+        }
+
+        .chat-card-body {
+            padding: 8px;
+            flex: 1;
+        }
+
+        .chat-card-title {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .chat-card-info {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .chat-card-rating {
+            color: #f59e0b;
+            font-weight: bold;
+            font-size: 10px;
+        }
+    </style>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            // General Chat Elements
+            const bubbleMain = document.getElementById('chatbot-bubble');
+            const windowMain = document.getElementById('chatbot-window');
+            const closeMain = document.getElementById('close-chat');
+            const inputMain = document.getElementById('chat-input');
+            const sendBtnMain = document.getElementById('send-chat');
+            const messagesMain = document.getElementById('chat-messages');
+
+            // Weather Chat Elements
+            const bubbleWeather = document.getElementById('weather-bubble');
+            const windowWeather = document.getElementById('weather-window');
+            const closeWeather = document.getElementById('close-weather');
+            const inputWeather = document.getElementById('weather-input');
+            const sendBtnWeather = document.getElementById('send-weather');
+            const messagesWeather = document.getElementById('weather-messages');
+
+            // Toggle Main Chat
+            bubbleMain.addEventListener('click', () => {
+                windowWeather.classList.add('hided');
+                windowMain.classList.toggle('hided');
+                if (!windowMain.classList.contains('hided')) inputMain.focus();
+            });
+
+            closeMain.addEventListener('click', () => windowMain.classList.add('hided'));
+
+            // Toggle Weather Chat
+            bubbleWeather.addEventListener('click', () => {
+                windowMain.classList.add('hided');
+                windowWeather.classList.toggle('hided');
+                if (!windowWeather.classList.contains('hided')) inputWeather.focus();
+            });
+
+            closeWeather.addEventListener('click', () => windowWeather.classList.add('hided'));
+
+            // Core Message Appender
+            function appendMessage(container, role, data, customClass = '') {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${role}-message ${customClass}`;
+
+                const textPara = document.createElement('div');
+                textPara.innerHTML = data.message.replace(/\n/g, '<br>');
+                messageDiv.appendChild(textPara);
+
+                if (data.data && data.data.length > 0) {
+                    const cardList = document.createElement('div');
+                    cardList.className = 'chat-card-list';
+                    data.data.forEach(item => {
+                        const card = document.createElement('a');
+                        card.href = `/homestays/${item.id}`;
+                        card.className = 'chat-card';
+                        card.innerHTML = `
+                            <img src="${item.image || '/images/default-homestay.jpg'}" class="chat-card-img">
+                            <div class="chat-card-body">
+                                <div class="chat-card-title">${item.name}</div>
+                                <div class="chat-card-info"><i class="bi bi-geo-alt"></i> ${item.city}</div>
+                                <div class="chat-card-rating"><i class="bi bi-star-fill"></i> ${item.rating || 0}</div>
+                            </div>
+                        `;
+                        cardList.appendChild(card);
+                    });
+                    messageDiv.appendChild(cardList);
+                }
+
+                container.appendChild(messageDiv);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            // Create Loading UI
+            function createLoading(container) {
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'message ai-message';
+                loadingDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+                container.appendChild(loadingDiv);
+                container.scrollTop = container.scrollHeight;
+                return loadingDiv;
+            }
+
+            // Send Main Message
+            async function sendMainMessage() {
+                const text = inputMain.value.trim();
+                if (!text) return;
+                appendMessage(messagesMain, 'user', { message: text });
+                inputMain.value = '';
+                const loading = createLoading(messagesMain);
+                try {
+                    const response = await fetch('/api/ai/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: text })
+                    });
+                    const data = await response.json();
+                    messagesMain.removeChild(loading);
+                    if (data.success) appendMessage(messagesMain, 'ai', data);
+                    else appendMessage(messagesMain, 'ai', { message: 'Lỗi: ' + data.error });
+                } catch (e) {
+                    if (loading.parentNode) messagesMain.removeChild(loading);
+                    appendMessage(messagesMain, 'ai', { message: 'Sự cố kết nối. Thử lại sau!' });
+                }
+            }
+
+            // Send Weather Message
+            async function sendWeatherMessage() {
+                const city = inputWeather.value.trim();
+                if (!city) return;
+                appendMessage(messagesWeather, 'user', { message: city }, 'weather-user-message');
+                inputWeather.value = '';
+                const loading = createLoading(messagesWeather);
+                try {
+                    const response = await fetch(`/api/ai/weather?city=${encodeURIComponent(city)}`);
+                    const data = await response.json();
+                    messagesWeather.removeChild(loading);
+                    if (data.success) appendMessage(messagesWeather, 'ai', data);
+                    else appendMessage(messagesWeather, 'ai', { message: 'Lỗi lấy dữ liệu thời tiết.' });
+                } catch (e) {
+                    if (loading.parentNode) messagesWeather.removeChild(loading);
+                    appendMessage(messagesWeather, 'ai', { message: 'Sự cố kết nối thời tiết.' });
+                }
+            }
+
+            // Listeners
+            sendBtnMain.addEventListener('click', sendMainMessage);
+            inputMain.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMainMessage(); });
+
+            sendBtnWeather.addEventListener('click', sendWeatherMessage);
+            inputWeather.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendWeatherMessage(); });
+        });
+    </script>
+</div>
+
+</html>

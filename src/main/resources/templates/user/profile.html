@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('Hồ Sơ Cá Nhân')}"></head>
+
+<body>
+    <div th:replace="~{layout :: layout(~{::content}, 'Hồ Sơ Cá Nhân')}">
+        <th:block th:fragment="content">
+            <div class="container py-4">
+                <!-- Alerts for messages/errors -->
+                <div th:if="${message != null}"
+                    class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4"
+                    role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${message}">Success message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div th:if="${error != null}"
+                    class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4"
+                    role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${error}">Error message</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="row">
+                    <!-- Profile Card -->
+                    <div th:class="${user.role.name() == 'USER'} ? 'col-lg-5 mb-4' : 'col-lg-8 mx-auto mb-4'">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div class="card-header bg-primary py-4 text-center position-relative">
+                                <div class="mb-3 position-relative d-inline-block">
+                                    <img th:src="${user.avatar != null ? user.avatar : 'https://ui-avatars.com/api/?name=' + (user.fullName ?: user.username) + '&background=random&color=fff&size=128'}"
+                                        class="rounded-circle border border-4 border-white shadow-sm"
+                                        style="width: 120px; height: 120px; object-fit: cover;">
+                                    <button
+                                        class="btn btn-sm btn-light rounded-circle position-absolute bottom-0 end-0 shadow-sm"
+                                        data-bs-toggle="modal" data-bs-target="#updateAvatarModal">
+                                        <i class="bi bi-camera-fill"></i>
+                                    </button>
+                                </div>
+                                <h4 class="text-white fw-bold mb-0" th:text="${user.fullName ?: user.username}">Full
+                                    Name</h4>
+                                <div class="mt-2">
+                                    <span class="badge bg-light text-primary px-3 rounded-pill"
+                                        th:text="${user.role.name() == 'ADMIN' ? 'Quản trị viên' : (user.role.name() == 'HOMESTAY' ? 'Chủ Homestay' : 'Thành viên')}">Role</span>
+                                </div>
+
+                                <div class="mt-3 d-flex justify-content-center gap-2">
+                                    <button class="btn btn-sm btn-light rounded-pill px-3 fw-bold"
+                                        data-bs-toggle="modal" data-bs-target="#updateInfoModal">
+                                        <i class="bi bi-pencil-square me-1"></i> Sửa thông tin
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
+                                        <i class="bi bi-key me-1"></i> Đổi mật khẩu
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <ul class="list-group list-group-flush">
+                                    <li
+                                        class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                                        <span class="text-muted"><i class="bi bi-envelope me-2"></i>Email</span>
+                                        <span class="fw-bold small" th:text="${user.email}">email@example.com</span>
+                                    </li>
+                                    <li
+                                        class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                                        <span class="text-muted"><i class="bi bi-telephone me-2"></i>Số điện
+                                            thoại</span>
+                                        <span class="fw-bold"
+                                            th:text="${user.phone ?: 'Chưa cập nhật'}">090xxxxxxx</span>
+                                    </li>
+                                    <li
+                                        class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                                        <span class="text-muted"><i class="bi bi-calendar-event me-2"></i>Ngày
+                                            sinh</span>
+                                        <span class="fw-bold"
+                                            th:text="${user.dateOfBirth != null ? #temporals.format(user.dateOfBirth, 'dd/MM/yyyy') : 'Chưa cập nhật'}">01/01/1990</span>
+                                    </li>
+                                    <li
+                                        class="list-group-item d-flex flex-column align-items-start px-0 bg-transparent border-bottom-0">
+                                        <span class="text-muted mb-1"><i class="bi bi-geo-alt me-2"></i>Địa chỉ</span>
+                                        <span class="fw-bold small" th:text="${user.address ?: 'Chưa cập nhật'}">Địa chỉ
+                                            liên hệ...</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions & Details -->
+                    <div class="col-lg-7">
+                        <!-- Upgrade Status & Action -->
+                        <div th:if="${user.role.name() == 'USER'}"
+                            class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                            <div class="card-body p-0">
+                                <div class="row g-0">
+                                    <div class="col-md-8 p-5 text-white"
+                                        style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);">
+                                        <h3 class="fw-bold mb-3">Trở thành Chủ Homestay?</h3>
+                                        <p class="mb-4 opacity-75">Bắt đầu kinh doanh bằng cách đăng ký homestay của bạn
+                                            trên TripAI. Kiếm thu nhập từ căn phòng trống của bạn!</p>
+
+                                        <!-- Upgrade logic -->
+                                        <div
+                                            th:switch="${user.upgradeStatus != null ? user.upgradeStatus.name() : 'NONE'}">
+                                            <div th:case="'NONE'">
+                                                <button
+                                                    class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow"
+                                                    data-bs-toggle="modal" data-bs-target="#upgradeModal">
+                                                    <i class="bi bi-rocket-takeoff me-2"></i> Nâng cấp ngay
+                                                </button>
+                                            </div>
+                                            <div th:case="'REJECTED'">
+                                                <button
+                                                    class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow"
+                                                    data-bs-toggle="modal" data-bs-target="#upgradeModal">
+                                                    <i class="bi bi-rocket-takeoff me-2"></i> Gửi lại yêu cầu
+                                                </button>
+                                                <p class="mt-2 small text-warning">
+                                                    <i class="bi bi-exclamation-triangle-fill"></i> Yêu cầu trước đó đã
+                                                    bị từ chối. Bạn có thể gửi lại bằng chứng mới.
+                                                </p>
+                                            </div>
+                                            <div th:case="'PENDING'">
+                                                <button
+                                                    class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow"
+                                                    disabled>
+                                                    <i class="bi bi-hourglass-split me-2"></i> Đang chờ phê duyệt
+                                                </button>
+                                                <p class="mt-2 small opacity-75">Yêu cầu của bạn đang được Admin xem
+                                                    xét. Vui lòng kiên nhẫn.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="col-md-4 d-none d-md-flex align-items-center justify-content-center bg-light">
+                                        <i class="bi bi-house-heart text-primary"
+                                            style="font-size: 8rem; opacity: 0.1;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- MODALS -->
+
+                <!-- Update Info Modal -->
+                <div class="modal fade" id="updateInfoModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow rounded-4">
+                            <form th:action="@{/user/profile/update}" method="post">
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="fw-bold">Cập nhật thông tin</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Họ và tên</label>
+                                        <input type="text" name="fullName" th:value="${user.fullName}"
+                                            class="form-control rounded-pill" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Số điện thoại</label>
+                                        <input type="tel" name="phone" th:value="${user.phone}"
+                                            class="form-control rounded-pill" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Ngày sinh</label>
+                                        <input type="date" name="dateOfBirth"
+                                            th:value="${user.dateOfBirth != null ? #temporals.format(user.dateOfBirth, 'yyyy-MM-dd') : ''}"
+                                            class="form-control rounded-pill">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Địa chỉ</label>
+                                        <input type="text" name="address" th:value="${user.address}"
+                                            class="form-control rounded-pill">
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-light rounded-pill px-4"
+                                        data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">Lưu thay
+                                        đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Update Avatar Modal -->
+                <div class="modal fade" id="updateAvatarModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                        <div class="modal-content border-0 shadow rounded-4">
+                            <form th:action="@{/user/profile/update}" method="post" enctype="multipart/form-data">
+                                <input type="hidden" name="fullName" th:value="${user.fullName}">
+                                <input type="hidden" name="phone" th:value="${user.phone}">
+                                <input type="hidden" name="address" th:value="${user.address}">
+                                <input type="hidden" name="dateOfBirth"
+                                    th:value="${user.dateOfBirth != null ? #temporals.format(user.dateOfBirth, 'yyyy-MM-dd') : ''}">
+
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="fw-bold">Đổi ảnh đại diện</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Chọn ảnh từ máy tính</label>
+                                        <input type="file" name="avatarFile" class="form-control rounded-pill"
+                                            accept="image/*" required>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="submit" class="btn btn-primary w-100 rounded-pill">Cập nhật</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upgrade Role Modal -->
+                <div class="modal fade" id="upgradeModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow rounded-4">
+                            <form th:action="@{/user/upgrade/request}" method="post" enctype="multipart/form-data">
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="fw-bold">Yêu cầu nâng cấp Chủ Nhà</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="alert alert-info border-0 small">
+                                        <i class="bi bi-info-circle-fill me-2"></i> Để phục vụ việc kiểm duyệt, vui lòng
+                                        cung cấp bằng chứng (hình ảnh CCCD, giấy phép kinh doanh hoặc hình ảnh
+                                        homestay).
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Chọn hình ảnh bằng chứng</label>
+                                        <input type="file" name="upgradeProof" class="form-control rounded-pill"
+                                            accept="image/*" required>
+                                        <div class="form-text small">Chọn ảnh từ thư mục máy tính của bạn (CCCD,
+                                            GPKD...).</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Lý do nâng cấp / Ghi chú</label>
+                                        <textarea name="upgradeReason" class="form-control rounded-4" rows="3"
+                                            placeholder="Ghi chú thêm cho Admin biết lý do bạn muốn trở thành chủ nhà..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-light rounded-pill px-4"
+                                        data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4">Gửi yêu cầu</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+    </th:block>
+    </div>
+</body>
+
+</html>

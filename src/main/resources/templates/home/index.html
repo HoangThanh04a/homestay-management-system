@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('TripAI - Tìm Homestay Lý Tưởng')}"></head>
+
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero Section with Carousel -->
+    <div class="hero-section position-relative overflow-hidden">
+        <!-- Carousel Background -->
+        <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-pause="false">
+            <div class="carousel-inner">
+                <div class="carousel-item active" data-bs-interval="6000">
+                    <img th:src="@{/images/hero/carousel-1.png}"
+                        class="d-block w-100 h-100 object-fit-cover scale-animate" alt="Modern Homestay">
+                </div>
+                <div class="carousel-item" data-bs-interval="6000">
+                    <img th:src="@{/images/hero/carousel-2.png}"
+                        class="d-block w-100 h-100 object-fit-cover scale-animate" alt="Tropical Villa">
+                </div>
+                <div class="carousel-item" data-bs-interval="6000">
+                    <img th:src="@{/images/hero/carousel-3.png}"
+                        class="d-block w-100 h-100 object-fit-cover scale-animate" alt="Wooden Cabin">
+                </div>
+            </div>
+            <div class="hero-overlay-gradient"></div>
+        </div>
+
+        <div class="container hero-content position-absolute top-50 start-50 translate-middle text-center w-100">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="hero-badge animate-up">✨ Khám phá kỳ nghỉ trong mơ</div>
+                    <h1 class="hero-title mb-3 animate-up-2">Tìm Homestay <span class="text-gradient-hero">Hoàn
+                            Hảo</span> Cho Bạn</h1>
+                    <p class="hero-subtitle mb-5 animate-up-3">Trải nghiệm du lịch bản địa với hơn 5,000+ chỗ ở độc đáo
+                        trên toàn quốc</p>
+
+                    <!-- Premium Search Box -->
+                    <div class="search-premium-container animate-up-4">
+                        <form th:action="@{/search}" method="get" class="search-premium-box" id="searchForm">
+                            <div class="search-group flex-grow-1">
+                                <div class="search-item">
+                                    <label><i class="bi bi-geo-alt-fill text-primary"></i> ĐIỂM ĐẾN</label>
+                                    <input type="text" name="city" id="cityInput" placeholder="Bạn muốn đi đâu?"
+                                        list="provinces">
+                                    <datalist id="provinces"></datalist>
+                                </div>
+                                <div class="search-v-divider"></div>
+                                <div class="search-item">
+                                    <label><i class="bi bi-house-door-fill text-primary"></i> CHỖ Ở</label>
+                                    <input type="text" name="keyword" placeholder="Tên homestay...">
+                                </div>
+                            </div>
+                            <button type="submit" class="hero-search-btn">
+                                <i class="bi bi-search me-2"></i>
+                                <span>Tìm Kiếm</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Section -->
+    <div class="section-featured-premium" th:if="${featuredHomestays != null and !featuredHomestays.isEmpty()}">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-5">
+                <div class="section-header-left">
+                    <div class="section-tag">⭐ POPULAR CHOICE</div>
+                    <h2 class="section-display-title">Điểm Đến <span class="text-primary">Nổi Bật</span></h2>
+                </div>
+                <a href="/search" class="view-all-link">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" th:each="homestay : ${featuredHomestays}">
+                    <div class="modern-homestay-card">
+                        <a th:href="@{/homestays/{id}(id=${homestay.id})}" class="card-link">
+                            <div class="card-img-wrapper">
+                                <img th:src="${homestay.images != null and !#strings.isEmpty(homestay.images) ? homestay.images.split(',')[0] : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'}"
+                                    th:alt="${homestay.name}">
+                                <div class="card-overlay"></div>
+                                <div class="card-badges">
+                                    <span class="badge-hot">HOT</span>
+                                    <span class="badge-rating">
+                                        <i class="bi bi-star-fill"></i>
+                                        <span
+                                            th:text="${homestay.averageRating != null ? #numbers.formatDecimal(homestay.averageRating, 1, 1) : '0.0'}">5.0</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body-premium">
+                                <h3 class="card-name" th:text="${homestay.name}">Luxury Villa</h3>
+                                <div class="card-meta">
+                                    <span class="location"><i class="bi bi-geo-alt"></i> <span
+                                            th:text="${homestay.city}">Thành phố</span></span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Rated Section -->
+    <div class="section-rated-premium" th:if="${topRatedHomestays != null and !topRatedHomestays.isEmpty()}">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-5">
+                <div class="section-header-left">
+                    <div class="section-tag text-success">🏆 TOP RATED</div>
+                    <h2 class="section-display-title">Đánh Giá <span class="text-success">Cực Cao</span></h2>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" th:each="homestay : ${topRatedHomestays}">
+                    <div class="modern-homestay-card second-style">
+                        <a th:href="@{/homestays/{id}(id=${homestay.id})}" class="card-link">
+                            <div class="card-img-wrapper small-image">
+                                <img th:src="${homestay.images != null and !#strings.isEmpty(homestay.images) ? homestay.images.split(',')[0] : 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'}"
+                                    th:alt="${homestay.name}">
+                            </div>
+                            <div class="card-body-premium">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h3 class="card-name" th:text="${homestay.name}">Modern Cabin</h3>
+                                        <span class="location small"><i class="bi bi-geo-alt"></i>
+                                            <span th:text="${homestay.city}">City</span></span>
+                                    </div>
+                                    <span class="rating-circle"
+                                        th:text="${homestay.averageRating != null ? #numbers.formatDecimal(homestay.averageRating, 1, 1) : '0.0'}">5.0</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state-premium"
+        th:if="${(featuredHomestays == null or featuredHomestays.isEmpty()) and (topRatedHomestays == null or topRatedHomestays.isEmpty())}">
+        <div class="container text-center py-5">
+            <div class="empty-illustration">🏚️</div>
+            <h3 class="fw-bold mt-4">Chưa có homestay nào</h3>
+            <p class="text-muted">Bộ sưu tập tuyệt vời của chúng tôi đang được cập nhật. Hãy quay lại sau nhé!</p>
+            <a href="/" class="btn btn-primary rounded-pill px-4 mt-3">Làm mới trang</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/common :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const provincesDatalist = document.getElementById('provinces');
+            fetch('https://provinces.open-api.vn/api/v1/')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(province => {
+                        const option = document.createElement('option');
+                        option.value = province.name;
+                        provincesDatalist.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Error fetching provinces:', error));
+        });
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+            --dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--dark);
+        }
+
+        /* Hero Section Premium */
+        .hero-section {
+            height: 50%;
+            min-height: 500px;
+            background: #000;
+            width: 100%;
+        }
+
+        .hero-section .carousel,
+        .hero-section .carousel-inner,
+        .hero-section .carousel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 0;
+        }
+
+        .scale-animate {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            animation: kenburns 20s infinite alternate;
+        }
+
+        @keyframes kenburns {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.15);
+            }
+        }
+
+        .hero-overlay-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                    rgba(15, 23, 42, 0.4) 0%,
+                    rgba(15, 23, 42, 0.2) 40%,
+                    rgba(15, 23, 42, 0.6) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-title {
+            color: white;
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .text-gradient-hero {
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Premium Search Container */
+        .search-premium-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .search-premium-box {
+            background: white;
+            padding: 12px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 8px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-group {
+            display: flex;
+            padding: 0 10px;
+        }
+
+        .search-item {
+            flex: 1;
+            text-align: left;
+            padding: 0 25px;
+        }
+
+        .search-item label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-item input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1e293b;
+            background: transparent;
+        }
+
+        .search-v-divider {
+            width: 1px;
+            height: 40px;
+            background: #e2e8f0;
+            align-self: center;
+        }
+
+        .hero-search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 100px;
+            padding: 18px 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-search-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Sections Premium Styles */
+        .section-featured-premium {
+            padding: 100px 0;
+            background: #f8fafc;
+        }
+
+        .section-rated-premium {
+            padding: 100px 0;
+        }
+
+        .section-tag {
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .section-display-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .view-all-link {
+            color: #64748b;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .view-all-link:hover {
+            color: var(--primary);
+        }
+
+        /* Modern Homestay Card */
+        .modern-homestay-card {
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            height: 100%;
+        }
+
+        .card-link {
+            text-decoration: none !important;
+            color: inherit !important;
+        }
+
+        .modern-homestay-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-img-wrapper {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+
+        .modern-homestay-card:hover .card-img-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .modern-homestay-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .card-badges {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 2;
+        }
+
+        .badge-hot {
+            background: #ef4444;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .badge-rating {
+            background: rgba(255, 255, 255, 0.9);
+            color: #d97706;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-body-premium {
+            padding: 25px;
+        }
+
+        .card-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .card-meta {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .location i {
+            color: var(--primary);
+            margin-right: 5px;
+        }
+
+        /* Style 2 adjustment */
+        .small-image {
+            height: 220px;
+        }
+
+        .rating-circle {
+            width: 45px;
+            height: 45px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-up {
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .animate-up-2 {
+            animation: fadeInUp 0.8s 0.2s ease-out both;
+        }
+
+        .animate-up-3 {
+            animation: fadeInUp 0.8s 0.4s ease-out both;
+        }
+
+        .animate-up-4 {
+            animation: fadeInUp 0.8s 0.6s ease-out both;
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .search-premium-box {
+                flex-direction: column;
+                border-radius: 30px;
+                padding: 20px;
+            }
+
+            .search-item {
+                width: 100%;
+                border-bottom: 1px solid #eee;
+                padding: 15px 0;
+            }
+
+            .search-v-divider {
+                display: none;
+            }
+
+            .hero-search-btn {
+                width: 100%;
+                margin-top: 20px;
+                border-radius: 20px;
+            }
+        }
+    </style>
+</body>
+
+</html>

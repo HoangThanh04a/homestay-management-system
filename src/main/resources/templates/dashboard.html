@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Dashboard')}">
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-door-open"></i> Tổng Phòng</h5>
+                        <h2 th:text="${totalRooms}">0</h2>
+                        <small>Trong hệ thống</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-check-circle"></i> Phòng Trống</h5>
+                        <h2 th:text="${availableRooms}">0</h2>
+                        <small>Có thể đặt ngay</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-person-check"></i> Phòng Đang Ở</h5>
+                        <h2 th:text="${occupiedRooms}">0</h2>
+                        <small>Đang có khách</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-currency-dollar"></i> Doanh Thu Tháng</h5>
+                        <h2 th:text="${#numbers.formatDecimal(monthlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</h2>
+                        <small>Tháng hiện tại</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar-check"></i> Tổng Đặt Phòng</h5>
+                        <h2 th:text="${totalBookings}">0</h2>
+                        <small>Tất cả booking</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-clock-history"></i> Chờ Xác Nhận</h5>
+                        <h2 th:text="${pendingBookings}">0</h2>
+                        <small>Đang chờ duyệt</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-check-circle"></i> Đã Xác Nhận</h5>
+                        <h2 th:text="${confirmedBookings}">0</h2>
+                        <small>Sắp check-in</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-door-open"></i> Đang Ở</h5>
+                        <h2 th:text="${checkedInBookings}">0</h2>
+                        <small>Đã check-in</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tỉ Lệ Lấp Đầy</h5>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 th:style="'width: ' + ${occupancyRate} + '%'" 
+                                 th:attr="aria-valuenow=${occupancyRate}" 
+                                 aria-valuemin="0" aria-valuemax="100">
+                                <span th:text="${occupancyRate} + '%'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

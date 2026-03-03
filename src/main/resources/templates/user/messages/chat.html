@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/common :: head('Trò chuyện - TripAI')}"></head>
+
+<body>
+    <div th:replace="~{layout :: layout(~{::content}, 'Trò chuyện')}">
+        <th:block th:fragment="content">
+            <div class="container py-4">
+                <div class="d-flex align-items-center mb-4">
+                    <a th:href="@{/user/bookings}" class="btn btn-outline-secondary rounded-pill me-3">
+                        <i class="bi bi-arrow-left"></i> Quay lại
+                    </a>
+                    <div class="avatar-small me-2"
+                        style="width: 40px; height: 40px; background-color: #0d6efd; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
+                        th:text="${#strings.substring(partner.fullName, 0, 1)}">P</div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark" th:text="${partner.fullName}">Name</h4>
+                        <small class="text-muted"
+                            th:text="${partner.role.name() == 'ADMIN' ? 'Hỗ trợ Admin' : 'Chủ Homestay'}">Role</small>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="chat-container d-flex flex-column p-4" id="chatContainer"
+                        style="height: 55vh; overflow-y: auto; background-color: #f8fafc;">
+                        <div th:each="msg : ${messages}" class="mb-3 d-flex flex-column"
+                            th:classappend="${msg.sender.id == currentUser.id} ? 'align-items-end' : 'align-items-start'">
+                            <div class="px-3 py-2 rounded-4 shadow-sm" style="max-width: 80%;"
+                                th:classappend="${msg.sender.id == currentUser.id} ? 'bg-primary text-white' : 'bg-white text-dark border'"
+                                th:text="${msg.content}">
+                                Message content
+                            </div>
+                            <small class="text-muted extra-small mt-1" style="font-size: 0.7rem;"
+                                th:text="${#temporals.format(msg.createdAt, 'HH:mm')}"></small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white border-top">
+                        <form th:action="@{/user/messages/send}" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="receiverId" th:value="${partner.id}">
+                            <input type="text" name="content" class="form-control rounded-pill px-4"
+                                placeholder="Nhập tin nhắn..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary rounded-circle"
+                                style="width: 45px; height: 45px;">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                // Auto scroll
+                window.onload = function () {
+                    var chatContainer = document.getElementById("chatContainer");
+                    if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
+                };
+            </script>
+        </th:block>
+    </div>
+</body>
+
+</html>

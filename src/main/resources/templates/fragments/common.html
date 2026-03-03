@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? (title + ' - TripAI') : 'TripAI - Đặt Homestay'}">TripAI - Đặt Homestay</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏠%3C/text%3E%3C/svg%3E">
+
+    <!-- CSRF Meta Tags -->
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+</head>
+
+<body>
+    <footer th:fragment="footer" class="footer-premium">
+        <div class="container">
+            <div class="row pt-5 pb-4 g-4">
+                <div class="col-lg-4 col-md-12 pe-lg-5">
+                    <div class="footer-logo mb-3">
+                        <i class="bi bi-house-heart-fill"></i>
+                        <span>Trip<span class="text-primary">AI</span></span>
+                    </div>
+                    <p class="footer-desc">
+                        Kiến tạo những hành trình đáng nhớ. Hệ thống đặt Homestay hiện đại, an toàn và uy tín nhất Việt
+                        Nam với sự hỗ trợ của AI.
+                    </p>
+                    <div class="social-glass-group mt-4">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <h6 class="footer-title">Khám Phá</h6>
+                    <ul class="footer-links">
+                        <li><a href="/">Trang Chủ</a></li>
+                        <li><a href="/search">Homestay</a></li>
+                        <li><a href="/deals">Ưu đãi hot</a></li>
+                        <li><a href="/blog">Cẩm nang du lịch</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <h6 class="footer-title">Về Chúng Tôi</h6>
+                    <ul class="footer-links">
+                        <li><a href="/about">Giới thiệu</a></li>
+                        <li><a href="/terms">Điều khoản</a></li>
+                        <li><a href="/privacy">Bảo mật</a></li>
+                        <li><a href="/contact">Liên hệ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom py-4 border-top mt-4">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p class="mb-0">&copy; 2025 TripAI Booking. Kiến tạo bởi niềm đam mê du lịch.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" height="25"
+                            class="opacity-75 grayscale me-3" alt="MoMo">
+                        <span class="small text-muted">Bảo mật bởi SSL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+
+        <style>
+            .footer-premium {
+                background: #0f172a;
+                color: #94a3b8;
+                font-family: 'Inter', sans-serif;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .footer-premium::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            }
+
+            .footer-logo {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.8rem;
+                font-weight: 800;
+                color: white;
+            }
+
+            .footer-logo i {
+                color: #3b82f6;
+            }
+
+            .footer-desc {
+                line-height: 1.8;
+                font-size: 0.95rem;
+            }
+
+            .footer-title {
+                color: white;
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+            }
+
+            .footer-links {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .footer-links li {
+                margin-bottom: 0.8rem;
+            }
+
+            .footer-links a {
+                color: #94a3b8;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                display: inline-block;
+            }
+
+            .footer-links a:hover {
+                color: #3b82f6;
+                transform: translateX(5px);
+            }
+
+            .social-glass-group {
+                display: flex;
+                gap: 12px;
+            }
+
+            .social-glass-group a {
+                width: 40px;
+                height: 40px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                transition: all 0.3s ease;
+                text-decoration: none;
+            }
+
+            .social-glass-group a:hover {
+                background: #3b82f6;
+                color: white;
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+            }
+
+            .newsletter-input {
+                display: flex;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 15px;
+                padding: 5px;
+            }
+
+            .newsletter-input input {
+                background: transparent;
+                border: none;
+                padding: 10px 15px;
+                color: white;
+                flex: 1;
+                outline: none;
+            }
+
+            .newsletter-input button {
+                background: #3b82f6;
+                color: white;
+                border: none;
+                border-radius: 12px;
+                width: 45px;
+                height: 45px;
+                transition: all 0.3s ease;
+            }
+
+            .newsletter-input button:hover {
+                background: #2563eb;
+                transform: scale(0.95);
+            }
+
+            .footer-bottom {
+                font-size: 0.85rem;
+                border-color: rgba(255, 255, 255, 0.05) !important;
+            }
+
+            .grayscale {
+                filter: grayscale(100%) contrast(50%);
+                transition: all 0.3s ease;
+            }
+
+            .grayscale:hover {
+                filter: grayscale(0%) contrast(100%);
+            }
+        </style>
+    </footer>
+</body>
+
+</html>

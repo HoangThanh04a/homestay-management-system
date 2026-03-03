@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Đặt Phòng - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .booking-header {
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .info-label {
+            color: #6c757d;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: #212529;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .badge-lg {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            border-radius: 50px;
+        }
+
+        .status-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .status-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -25px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #0d6efd;
+            border: 2px solid white;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Breadcrumbs & Actions -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a th:href="@{/admin/bookings}"
+                                    class="text-decoration-none">Danh Sách Booking</a></li>
+                            <li class="breadcrumb-item active">Chi Tiết #<span th:text="${booking.id}"></span></li>
+                        </ol>
+                    </nav>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 me-2"
+                            onclick="window.print()"><i class="bi bi-printer me-2"></i> In Hóa Đơn</button>
+                    </div>
+                </div>
+
+                <!-- Main Info Card -->
+                <div class="card mb-4">
+                    <div class="booking-header p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-white text-primary mb-2 shadow-sm">MÃ ĐƠN: #<span
+                                        th:text="${booking.id}"></span></span>
+                                <h2 class="fw-bold mb-0">Thông Tin Đặt Phòng Chi Tiết</h2>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge badge-lg shadow-sm"
+                                    th:classappend="${booking.status.name() == 'PENDING'} ? 'bg-warning' : (${booking.status.name() == 'CONFIRMED'} ? 'bg-info' : (${booking.status.name() == 'COMPLETED'} ? 'bg-success' : 'bg-danger'))"
+                                    th:text="${booking.status.name() == 'PENDING' ? 'Chờ xác nhận' : (booking.status.name() == 'CONFIRMED' ? 'Đã xác nhận' : (booking.status.name() == 'CHECKED_IN' ? 'Đã Check-in' : (booking.status.name() == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy')))}">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <!-- Khách hàng -->
+                            <div class="col-md-4 border-end">
+                                <h6 class="info-label mb-3"><i class="bi bi-person-bounding-box me-2"></i> Khách Hàng
+                                </h6>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-light rounded-circle p-3 me-3">
+                                        <i class="bi bi-person fs-3 text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="info-value text-primary" th:text="${booking.customer?.fullName}">
+                                            Tên khách hàng</div>
+                                        <div class="small text-muted" th:text="${booking.customer?.email}">
+                                            email@example.com</div>
+                                        <div class="small text-muted" th:text="${booking.customer?.phone}">Phone</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Homestay & Phòng -->
+                            <div class="col-md-4 border-end">
+                                <h6 class="info-label mb-3"><i class="bi bi-house-door me-2"></i> Nơi Ở</h6>
+                                <div class="info-value" th:text="${booking.room?.homestay?.name}">Tên Homestay</div>
+                                <div class="badge bg-light text-dark border mb-2">Loại phòng: <span
+                                        th:text="${booking.room?.type}">Deluxe</span></div>
+                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i> <span
+                                        th:text="${booking.room?.homestay?.address}">Address</span></div>
+                                <div class="mt-2 pt-2 border-top">
+                                    <div class="small text-dark fw-bold"><i class="bi bi-calendar-check me-2"></i>
+                                        <span th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}"></span>
+                                        -
+                                        <span th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}"></span>
+                                    </div>
+                                    <div class="small text-muted"
+                                        th:text="'(' + ${booking.numberOfNights ?: 0} + ' đêm)'"></div>
+                                </div>
+                            </div>
+                            <!-- Thời gian & Giá -->
+                            <div class="col-md-4">
+                                <h6 class="info-label mb-3"><i class="bi bi-cash-stack me-2"></i> Thanh Toán</h6>
+                                <div class="info-value text-success fs-4"
+                                    th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                    0 VNĐ</div>
+                                <div class="badge bg-light text-muted border">Phương thức: <span
+                                        th:text="${booking.paymentMethod ?: 'Tiền mặt'}">COD</span></div>
+                                <div class="mt-2 small">
+                                    <span class="text-muted">Đặt ngày: </span>
+                                    <span
+                                        th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy HH:mm')}">Date</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Chi tiết Check-in Out -->
+                    <div class="col-lg-8">
+                        <div class="card p-4 h-100">
+                            <h5 class="fw-bold mb-4">Lịch Trình Lưu Trú</h5>
+                            <div class="row text-center g-0 bg-light rounded-4 overflow-hidden mb-4 border">
+                                <div class="col-6 p-4 border-end">
+                                    <div class="info-label mb-1">Ngày Đến</div>
+                                    <div class="info-value fs-5"
+                                        th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}">01/01/2024
+                                    </div>
+                                </div>
+                                <div class="col-6 p-4">
+                                    <div class="info-label mb-1">Ngày Đi</div>
+                                    <div class="info-value fs-5"
+                                        th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}">05/01/2024
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-3">Ghi Chú & Yêu Cầu</h5>
+                            <div class="p-3 rounded-3 bg-light border text-muted"
+                                th:text="${booking.notes ?: 'Không có ghi chú nào từ khách hàng.'}">
+                            </div>
+
+                            <!-- Hành động nghiệp vụ -->
+                            <div class="mt-5 pt-4 border-top">
+                                <h5 class="fw-bold mb-3">Xử Lý Giao Dịch</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <form th:if="${booking.status == 'PENDING'}"
+                                        th:action="@{/admin/bookings/confirm/{id}(id=${booking.id})}" method="post">
+                                        <button type="submit" class="btn btn-primary rounded-pill px-4"><i
+                                                class="bi bi-check2-circle me-2"></i> Xác Nhận Đơn</button>
+                                    </form>
+                                    <form th:if="${booking.status == 'CONFIRMED'}"
+                                        th:action="@{/admin/bookings/check-in/{id}(id=${booking.id})}" method="post">
+                                        <button type="submit" class="btn btn-info text-white rounded-pill px-4"><i
+                                                class="bi bi-door-open me-2"></i> Khách Đã Đến</button>
+                                    </form>
+                                    <form th:if="${booking.status == 'CHECKED_IN'}"
+                                        th:action="@{/admin/bookings/check-out/{id}(id=${booking.id})}" method="post">
+                                        <button type="submit" class="btn btn-success rounded-pill px-4"><i
+                                                class="bi bi-calendar-check me-2"></i> Trả Phòng</button>
+                                    </form>
+                                    <button th:if="${booking.status != 'CANCELLED' && booking.status != 'COMPLETED'}"
+                                        class="btn btn-outline-danger rounded-pill px-4" data-bs-toggle="modal"
+                                        data-bs-target="#cancelModal">Hủy Đơn</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Status -->
+                    <div class="col-lg-4">
+                        <div class="card p-4 h-100">
+                            <h5 class="fw-bold mb-4">Lịch Sử Trạng Thái</h5>
+                            <div class="status-timeline mt-2">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="fw-bold small">Đã nhận đơn</div>
+                                    <div class="text-muted smaller"
+                                        th:text="${#temporals.format(booking.createdAt, 'HH:mm dd/MM/yyyy')}"></div>
+                                </div>
+                                <div class="timeline-item" th:if="${booking.checkInTime != null}">
+                                    <div class="timeline-marker bg-info"></div>
+                                    <div class="fw-bold small">Đã Check-in</div>
+                                    <div class="text-muted smaller"
+                                        th:text="${#temporals.format(booking.checkInTime, 'HH:mm dd/MM/yyyy')}"></div>
+                                </div>
+                                <div class="timeline-item" th:if="${booking.status == 'COMPLETED'}">
+                                    <div class="timeline-marker bg-success"></div>
+                                    <div class="fw-bold small">Đã Hoàn Thành</div>
+                                    <div class="text-muted smaller">Giao dịch đã xong</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Cancel Modal -->
+    <div class="modal fade" id="cancelModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form th:action="@{/admin/bookings/cancel/{id}(id=${booking.id})}" method="post">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold">Xác Nhận Hủy Đơn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body py-4">
+                        <div class="alert alert-warning border-0 rounded-3">
+                            <i class="bi bi-exclamation-triangle me-2"></i> Hành động này sẽ thông báo cho khách hàng và
+                            hoàn lại phòng trống.
+                        </div>
+                        <label class="form-label fw-bold small">Lý Do Hủy (Bắt buộc)</label>
+                        <textarea name="cancelReason" class="form-control" rows="3" required
+                            placeholder="Nhập lý do hủy tại đây..."></textarea>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4"
+                            data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Hủy Đặt Phòng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

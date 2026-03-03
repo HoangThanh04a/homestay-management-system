@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('Khám Phá Homestay')}"></head>
+
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Search Header -->
+    <div class="bg-primary py-5 mb-5 shadow-sm" style="background: var(--bg-gradient) !important;">
+        <div class="container py-4">
+            <h1 class="text-white fw-bold mb-4">
+                <i class="bi bi-search me-2"></i>Tìm kiếm Homestay
+            </h1>
+            <div class="search-box p-4"
+                style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px;">
+                <form th:action="@{/search}" method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text border-0 bg-white"><i
+                                    class="bi bi-geo-alt text-primary"></i></span>
+                            <input type="text" class="form-control border-0" name="city" th:value="${city}"
+                                id="cityInput" placeholder="Điểm đến (Thành phố)..." list="provinces">
+                            <datalist id="provinces"></datalist>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text border-0 bg-white"><i
+                                    class="bi bi-search text-primary"></i></span>
+                            <input type="text" class="form-control border-0" name="keyword" th:value="${keyword}"
+                                placeholder="Tên homestay, từ khóa...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-light w-100 fw-bold py-2 shadow-sm rounded-3">
+                            <i class="bi bi-search me-2"></i>TÌM KIẾM
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="container mb-5 pb-5">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3">
+                <div class="filter-sidebar sticky-top" style="top: 100px; z-index: 10;">
+                    <div class="filter-header">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-funnel me-2"></i>Bộ lọc nâng cao
+                        </h5>
+                    </div>
+
+                    <form th:action="@{/search}" method="get" id="filterForm">
+                        <input type="hidden" name="city" th:value="${city}">
+                        <input type="hidden" name="keyword" th:value="${keyword}">
+
+                        <!-- Rating Filter -->
+                        <div class="filter-section">
+                            <label class="filter-label">
+                                <i class="bi bi-star-fill me-2 text-warning"></i>Đánh giá tối thiểu
+                            </label>
+                            <div class="rating-buttons">
+                                <input type="radio" class="btn-check" name="minRating" id="r45" value="4.5"
+                                    th:checked="${minRating == 4.5}">
+                                <label class="btn btn-outline-warning" for="r45">
+                                    <i class="bi bi-star-fill"></i> 4.5+
+                                </label>
+
+                                <input type="radio" class="btn-check" name="minRating" id="r4" value="4.0"
+                                    th:checked="${minRating == 4.0}">
+                                <label class="btn btn-outline-warning" for="r4">
+                                    <i class="bi bi-star-fill"></i> 4.0+
+                                </label>
+
+                                <input type="radio" class="btn-check" name="minRating" id="r3" value="3.0"
+                                    th:checked="${minRating == 3.0}">
+                                <label class="btn btn-outline-warning" for="r3">
+                                    <i class="bi bi-star-fill"></i> 3.0+
+                                </label>
+
+                                <input type="radio" class="btn-check" name="minRating" id="r0" value=""
+                                    th:checked="${minRating == null}">
+                                <label class="btn btn-outline-secondary" for="r0">
+                                    Tất cả
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Featured Filter -->
+                        <div class="filter-section">
+                            <label class="filter-label">
+                                <i class="bi bi-fire me-2 text-danger"></i>Loại homestay
+                            </label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="featuredOnly" value="true"
+                                    id="featuredOnly" th:checked="${featuredOnly}">
+                                <label class="form-check-label" for="featuredOnly">
+                                    <i class="bi bi-star-fill text-warning"></i> Chỉ homestay nổi bật
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 mb-2">
+                                <i class="bi bi-check2-circle me-2"></i>ÁP DỤNG
+                            </button>
+                            <a href="/search" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Đặt lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List of Homestays -->
+            <div class="col-lg-9">
+                <div class="results-header">
+                    <div class="results-info">
+                        <h5 class="mb-0">
+                            Tìm thấy <strong class="text-primary"
+                                th:text="${homestays != null ? homestays.size() : 0}">0</strong> homestay
+                        </h5>
+                        <p class="text-muted small mb-0" th:if="${city != null or keyword != null}">
+                            <span th:if="${city != null}">
+                                <i class="bi bi-geo-alt"></i> <span th:text="${city}"></span>
+                            </span>
+                            <span th:if="${keyword != null}" class="ms-2">
+                                <i class="bi bi-search"></i> "<span th:text="${keyword}"></span>"
+                            </span>
+                        </p>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle border shadow-sm" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-sort-down me-2"></i>
+                            <span th:text="${sortBy == 'price_asc' ? 'Giá thấp đến cao' : 
+                                           (sortBy == 'price_desc' ? 'Giá cao đến thấp' : 
+                                           (sortBy == 'rating' ? 'Đánh giá cao nhất' : 'Mặc định'))}">
+                                Mặc định
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/search(city=${city}, keyword=${keyword}, 
+                                    minRating=${minRating}, featuredOnly=${featuredOnly}, sortBy='default')}">
+                                    <i class="bi bi-list-ul me-2"></i>Mặc định
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/search(city=${city}, keyword=${keyword}, 
+                                    minRating=${minRating}, featuredOnly=${featuredOnly}, sortBy='price_asc')}">
+                                    <i class="bi bi-sort-numeric-down me-2"></i>Giá thấp đến cao
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/search(city=${city}, keyword=${keyword}, 
+                                    minRating=${minRating}, featuredOnly=${featuredOnly}, sortBy='price_desc')}">
+                                    <i class="bi bi-sort-numeric-up me-2"></i>Giá cao đến thấp
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/search(city=${city}, keyword=${keyword}, 
+                                    minRating=${minRating}, featuredOnly=${featuredOnly}, sortBy='rating')}">
+                                    <i class="bi bi-star-fill text-warning me-2"></i>Đánh giá cao nhất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6" th:each="homestay : ${homestays}">
+                        <a th:href="@{/homestays/{id}(id=${homestay.id})}" class="card-modern">
+                            <div class="card-image">
+                                <img th:src="${homestay.images != null ? (homestay.images.split(',')[0]) : 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80'}"
+                                    th:alt="${homestay.name}">
+                                <div class="card-badge hot" th:if="${homestay.isFeatured}">
+                                    <i class="bi bi-fire"></i> Hot
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-header-row">
+                                    <h3 class="card-title" th:text="${homestay.name}">Homestay Name</h3>
+                                    <span class="card-rating" th:if="${homestay.averageRating != null}">
+                                        <i class="bi bi-star-fill"></i>
+                                        <span
+                                            th:text="${homestay.averageRating != null ? #numbers.formatDecimal(homestay.averageRating, 1, 1) : '0.0'}">5.0</span>
+                                    </span>
+                                </div>
+                                <p class="card-location">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span th:text="${homestay.city}">City</span>
+                                </p>
+                                <div class="card-amenities"
+                                    th:if="${homestay.amenities != null and !homestay.amenities.isEmpty()}">
+                                    <span class="amenity-badge" th:each="amenity, iterStat : ${homestay.amenities}"
+                                        th:if="${iterStat.index < 3}">
+                                        <span th:text="${amenity.name}">Amenity</span>
+                                    </span>
+                                    <span class="amenity-more" th:if="${homestay.amenities.size() > 3}">
+                                        +<span th:text="${homestay.amenities.size() - 3}">2</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 text-center py-5" th:if="${homestays == null or homestays.isEmpty()}">
+                        <div class="empty-state">
+                            <i class="bi bi-search fs-1 text-muted mb-3"></i>
+                            <h4 class="fw-bold text-muted">Không tìm thấy kết quả phù hợp</h4>
+                            <p class="text-muted">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
+                            <a href="/search" class="btn btn-primary rounded-pill px-4 mt-3">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Xóa tất cả bộ lọc
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/common :: footer}"></div>
+
+    <!-- Custom Scripts -->
+    <script>
+        // Fetch Provinces for City Search
+        document.addEventListener('DOMContentLoaded', function () {
+            const provincesDatalist = document.getElementById('provinces');
+            fetch('https://provinces.open-api.vn/api/v1/')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(province => {
+                        const option = document.createElement('option');
+                        option.value = province.name;
+                        provincesDatalist.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Error fetching provinces:', error));
+
+            // Price tag quick select
+            document.querySelectorAll('.price-tag').forEach(button => {
+                button.addEventListener('click', function () {
+                    const minPrice = this.dataset.min;
+                    const maxPrice = this.dataset.max;
+                    document.querySelector('input[name="minPrice"]').value = minPrice;
+                    document.querySelector('input[name="maxPrice"]').value = maxPrice;
+
+                    // Remove active class from all
+                    document.querySelectorAll('.price-tag').forEach(btn => btn.classList.remove('active'));
+                    // Add active to clicked
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0d6efd 0%, #00d2ff 100%);
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        /* Filter Sidebar */
+        .filter-sidebar {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .filter-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .filter-section {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .filter-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #495057;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .price-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .price-tag {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .price-tag.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .rating-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .rating-buttons .btn {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+
+        .amenities-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .amenities-list .form-check {
+            padding: 8px 0;
+        }
+
+        .amenities-list .form-check-label {
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .filter-actions {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        /* Results Header */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .results-info h5 {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        /* Modern Cards */
+        .card-modern {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
+
+        .card-modern:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-image {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .card-modern:hover .card-image img {
+            transform: scale(1.1);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-badge.hot {
+            background: rgba(220, 53, 69, 0.95);
+            color: white;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin: 0;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-rating {
+            background: #fffbeb;
+            color: #d97706;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .card-location {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-location i {
+            color: var(--primary-color);
+        }
+
+        .card-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .amenity-badge {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .amenity-more {
+            background: #e3f2fd;
+            color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            opacity: 0.3;
+        }
+
+        /* Scrollbar styling */
+        .amenities-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .amenities-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .amenities-list::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .amenities-list::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

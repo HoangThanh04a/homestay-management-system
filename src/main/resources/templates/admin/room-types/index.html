@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Loại Phòng - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .fw-black {
+            font-weight: 800;
+        }
+
+        .fs-7 {
+            font-size: 0.85rem;
+        }
+
+        .type-color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-action {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 1.1rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pulse-btn:hover {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(13, 110, 253, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
+            }
+        }
+
+        .hover-bg-light:hover {
+            background-color: rgba(0, 0, 0, 0.01) !important;
+        }
+
+        .shadow-danger {
+            box-shadow: 0 8px 16px rgba(239, 68, 68, 0.3) !important;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Header Section -->
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-blue-indigo bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-tags-fill fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-blue-indigo text-transparent bg-clip-text">Loại Phòng Hệ
+                                    Thống</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">CATEGORIES</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Định nghĩa và quản lý các nhóm loại phòng cho thuê trên
+                                toàn hệ thống.</p>
+                        </div>
+                    </div>
+                    <a th:href="@{/admin/room-types/create}"
+                        class="btn btn-primary rounded-pill px-4 py-2 shadow-sm pulse-btn fw-medium">
+                        <i class="bi bi-plus-lg me-2"></i> Thêm Loại Phòng Mới
+                    </a>
+                </div>
+
+                <style>
+                    .bg-blue-indigo {
+                        background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+                    }
+
+                    .bg-gradient-blue-indigo {
+                        background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Alerts -->
+                <div th:if="${successMessage}"
+                    class="alert alert-success border-0 shadow-sm rounded-4 mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                        <span th:text="${successMessage}"></span>
+                    </div>
+                </div>
+                <div th:if="${errorMessage}"
+                    class="alert alert-danger border-0 shadow-sm rounded-4 mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+                </div>
+
+                <!-- Main Content Card -->
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light bg-opacity-50 text-muted small text-uppercase fw-bold">
+                                <tr>
+                                    <th class="ps-4 py-3">ID</th>
+                                    <th class="py-3">Phân Loại</th>
+                                    <th class="py-3">Mô Tả Chi Tiết</th>
+                                    <th class="text-center pe-4 py-3">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="type : ${roomTypes}" class="transition-all hover-bg-light">
+                                    <td class="ps-4 fw-medium text-muted" th:text="'#' + ${type.id}">#1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="type-color-dot me-3"
+                                                th:style="'background-color: ' + ${type.colorCode}"></div>
+                                            <span class="badge px-3 py-2 fw-bold fs-7 shadow-sm"
+                                                th:style="'background-color: ' + ${type.colorCode} + '15 !important; color: ' + ${type.colorCode} + ' !important; border: 1px solid ' + ${type.colorCode} + '44; border-radius: 10px;'"
+                                                th:text="${type.name}">Deluxe</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-wrap" style="max-width: 400px;">
+                                        <span class="text-muted small"
+                                            th:text="${type.description != null && !type.description.isEmpty() ? type.description : 'Không có mô tả'}">Mô
+                                            tả...</span>
+                                    </td>
+                                    <td class="text-center pe-4">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a th:href="@{/admin/room-types/edit/{id}(id=${type.id})}"
+                                                class="btn-action bg-info-subtle text-info rounded-3"
+                                                data-bs-toggle="tooltip" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <button class="btn-action bg-danger-subtle text-danger rounded-3"
+                                                th:attr="onclick=|confirmDelete('${type.id}', '${type.name}')|"
+                                                data-bs-toggle="tooltip" title="Xóa">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(roomTypes)}">
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="py-4">
+                                            <i class="bi bi-folder-x fs-1 text-muted opacity-25"></i>
+                                            <p class="text-muted mt-2">Chưa có loại phòng nào được định nghĩa</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DELETE MODAL (Premium Style) -->
+                <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div class="modal-header bg-danger text-white py-3">
+                                <h5 class="modal-title fw-bold"><i class="bi bi-shield-exclamation me-2"></i> Xác nhận
+                                    xóa
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-5 text-center">
+                                <div class="delete-icon-anim mb-4 text-danger">
+                                    <i class="bi bi-trash ps-4" style="font-size: 5rem; opacity: 0.2"></i>
+                                    <i class="bi bi-x-circle-fill" style="font-size: 3rem; margin-left: -50px;"></i>
+                                </div>
+                                <p class="text-muted fs-6 mb-1">Bạn đang chuẩn bị xóa loại phòng</p>
+                                <h3 class="fw-black text-danger mb-4" id="deleteName"></h3>
+                                <p
+                                    class="small text-muted bg-light p-3 rounded-3 border border-warning border-opacity-25">
+                                    <i class="bi bi-info-circle me-1"></i> <strong>Lưu ý:</strong> Hành động này không
+                                    thể
+                                    hoàn tác và chỉ thực hiện được nếu không có phòng nào đang thuộc loại này.
+                                </p>
+                            </div>
+                            <div class="modal-footer border-0 justify-content-center pb-5 pt-0">
+                                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold me-2"
+                                    data-bs-dismiss="modal">Hủy bỏ</button>
+                                <a href="#" id="btnConfirmDelete"
+                                    class="btn btn-danger rounded-pill px-5 fw-bold shadow-danger">Xác Nhận Xóa</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function confirmDelete(id, name) {
+            document.getElementById('deleteName').innerText = name;
+            document.getElementById('btnConfirmDelete').href = '/admin/room-types/delete/' + id;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // Highlight active sidebar item
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Cập nhật Thanh Toán')}">
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-pencil"></i> Cập nhật Thanh Toán</h2>
+            <a th:href="@{/payments}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form th:action="@{/payments/update/{id}(id=${payment.id})}" th:object="${payment}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Đặt Phòng</label>
+                        <select class="form-select" name="booking.id" required>
+                            <option th:each="booking : ${bookings}" 
+                                    th:value="${booking.id}" 
+                                    th:selected="${payment.booking.id == booking.id}"
+                                    th:text="${booking.bookingCode + ' - ' + booking.customer.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số Tiền</label>
+                        <input type="number" class="form-control" th:field="*{amount}" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phương Thức Thanh Toán</label>
+                        <select class="form-select" th:field="*{method}" required>
+                            <option th:each="method : ${methods}" 
+                                    th:value="${method}" 
+                                    th:selected="${payment.method == method}"
+                                    th:text="${method}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Trạng Thái</label>
+                        <select class="form-select" th:field="*{status}" required>
+                            <option th:each="status : ${statuses}" 
+                                    th:value="${status}" 
+                                    th:selected="${payment.status == status}"
+                                    th:text="${status}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mã Giao Dịch</label>
+                        <input type="text" class="form-control" th:field="*{transactionId}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi Chú</label>
+                        <textarea class="form-control" th:field="*{notes}" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Cập nhật
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

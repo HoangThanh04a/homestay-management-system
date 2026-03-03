@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa Tiện Ích - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 1px solid #e9ecef;
+            background-color: #fcfcfc;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+            border-color: #0d6efd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/amenities}" class="text-decoration-none">Quản
+                                Lý Tiện Ích</a></li>
+                        <li class="breadcrumb-item active">Chỉnh sửa</li>
+                    </ol>
+                </nav>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-7">
+                        <div class="card p-4">
+                            <h2 class="fw-bold mb-4 text-dark"><i class="bi bi-pencil-square text-primary me-2"></i>
+                                Chỉnh Sửa Tiện Ích</h2>
+                            <form th:action="@{/admin/amenities/update/{id}(id=${amenity.id})}" method="post"
+                                th:object="${amenity}" class="row g-4">
+                                <input type="hidden" th:field="*{id}" />
+                                <div class="col-12">
+                                    <label class="form-label">Tên Tiện Ích</label>
+                                    <input type="text" class="form-control" th:field="*{name}" required />
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}"
+                                        th:errors="*{name}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Loại Tiện Ích</label>
+                                    <select class="form-select" th:field="*{type}">
+                                        <option value="Cơ Bản">Cơ Bản</option>
+                                        <option value="Giải Trí">Giải Trí</option>
+                                        <option value="Nhà Bếp">Nhà Bếp</option>
+                                        <option value="Ngoài Trời">Ngoài Trời</option>
+                                        <option value="Khác">Khác</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Icon (Bootstrap Icon Class)</label>
+                                    <input type="text" class="form-control" th:field="*{icon}" required />
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('icon')}"
+                                        th:errors="*{icon}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Mô Tả</label>
+                                    <textarea class="form-control" th:field="*{description}" rows="3"></textarea>
+                                </div>
+                                <div class="col-12 text-end mt-4">
+                                    <a th:href="@{/admin/amenities}" class="btn btn-light rounded-pill px-4 me-2">Hủy
+                                        Bỏ</a>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-5 shadow">Cập
+                                        Nhật</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

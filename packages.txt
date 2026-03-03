@@ -1,0 +1,8 @@
+﻿C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\Amenity.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\Booking.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\HostProfile.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\Message.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\PasswordResetToken.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\Promotion.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\Review.java
+C:\Users\Windows\Downloads\demo\demo\src\main\java\com\example\demo\model\RoomType.java

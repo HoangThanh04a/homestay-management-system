@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('Đặt phòng - ' + ${homestay.name})}"></head>
+
+<body class="bg-light">
+    <!-- Simple Nav -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="bi bi-house-heart-fill"></i> TripAI
+            </a>
+            <div class="ms-auto">
+                <a href="javascript:history.back()" class="btn btn-link text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Styles for Premium Look -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .booking-card {
+            border-radius: 24px !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .premium-sidebar {
+            background: linear-gradient(135deg, #0d6efd 0%, #004dc7 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-sidebar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .form-control-premium {
+            background-color: #f8faff !important;
+            border: 2px solid transparent !important;
+            border-radius: 12px !important;
+            padding: 14px 18px !important;
+            transition: all 0.3s ease !important;
+            font-size: 1.1rem !important;
+        }
+
+        .form-control-premium:focus {
+            background-color: #fff !important;
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1) !important;
+        }
+
+        .readonly-control {
+            background-color: #eef2ff !important;
+            color: #444 !important;
+            font-weight: 500 !important;
+            border-color: #d1d9ff !important;
+        }
+
+        .readonly-label-badge {
+            background-color: #0d6efd;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        .payment-summary {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(90deg, #0d6efd 0%, #004dc7 100%);
+            border: none;
+            padding: 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(13, 110, 253, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .label-premium {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .display-5 {
+                font-size: 2.5rem;
+            }
+
+            .form-control-premium {
+                font-size: 1rem !important;
+            }
+        }
+    </style>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 booking-card overflow-hidden">
+                    <div class="row g-0">
+                        <!-- Left Panel -->
+                        <div
+                            class="col-md-5 premium-sidebar text-white p-5 d-flex flex-column justify-content-center text-center text-md-start">
+                            <div class="position-relative">
+                                <h1 class="display-5 fw-bold mb-4">Hoàn tất đặt chỗ</h1>
+                                <p class="lead opacity-75 mb-5">Chỉ còn một bước cuối cùng để tận hưởng kỳ nghỉ tuyệt
+                                    vời tại
+                                    <span class="text-warning fw-bold">[[${homestay.name}]]</span>.
+                                </p>
+
+                                <div class="mt-auto">
+                                    <div class="d-flex align-items-center mb-4">
+                                        <div class="bg-white bg-opacity-20 p-2 rounded-circle me-3">
+                                            <i class="bi bi-shield-check fs-4"></i>
+                                        </div>
+                                        <span class="fw-medium">Xác nhận tức thì qua Email</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-4">
+                                        <div class="bg-white bg-opacity-20 p-2 rounded-circle me-3">
+                                            <i class="bi bi-credit-card fs-4"></i>
+                                        </div>
+                                        <span class="fw-medium">Thanh toán an toàn 100%</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-white bg-opacity-20 p-2 rounded-circle me-3">
+                                            <i class="bi bi-clock-history fs-4"></i>
+                                        </div>
+                                        <span class="fw-medium">Hỗ trợ khách hàng 24/7</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel (Form) -->
+                        <div class="col-md-7 p-4 p-md-5 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="fw-bold m-0">Thông tin khách hàng</h4>
+                                <span
+                                    class="badge bg-light text-primary border border-primary border-opacity-25 px-3 py-2">Bước
+                                    2/2</span>
+                            </div>
+
+                            <div th:if="${error}" class="alert alert-danger rounded-3" th:text="${error}"></div>
+
+                            <form th:action="@{/homestays/{id}/book(id=${homestay.id})}" method="post">
+                                <!-- Customer Info -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-12">
+                                        <label class="label-premium">Họ và tên</label>
+                                        <input type="text" class="form-control form-control-premium" name="customerName"
+                                            required
+                                            th:value="${currentUser != null ? currentUser.fullName : (customerName ?: '')}"
+                                            placeholder="Nhập họ và tên đầy đủ">
+                                    </div>
+                                    <div class="col-sm-7">
+                                        <label class="label-premium">Email liên hệ</label>
+                                        <input type="email" class="form-control form-control-premium text-break"
+                                            name="customerEmail" required
+                                            th:value="${currentUser != null ? currentUser.email : (customerEmail ?: '')}"
+                                            placeholder="example@gmail.com">
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="label-premium">Số điện thoại</label>
+                                        <input type="tel" class="form-control form-control-premium" name="customerPhone"
+                                            required
+                                            th:value="${currentUser != null ? currentUser.phone : (customerPhone ?: '')}"
+                                            placeholder="0987xxxxxx">
+                                    </div>
+                                </div>
+
+                                <!-- Dates Section -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-6">
+                                        <label class="label-premium">Ngày nhận phòng <span
+                                                th:if="${!#strings.isEmpty(checkIn)}" class="readonly-label-badge">Cố
+                                                định</span></label>
+                                        <input type="date" class="form-control form-control-premium" name="startDate"
+                                            id="checkInInput" required th:value="${checkIn}"
+                                            th:classappend="${!#strings.isEmpty(checkIn)} ? 'readonly-control' : ''"
+                                            th:readonly="${!#strings.isEmpty(checkIn)}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="label-premium">Ngày trả phòng <span
+                                                th:if="${!#strings.isEmpty(checkOut)}" class="readonly-label-badge">Cố
+                                                định</span></label>
+                                        <input type="date" class="form-control form-control-premium" name="endDate"
+                                            id="checkOutInput" required th:value="${checkOut}"
+                                            th:classappend="${!#strings.isEmpty(checkOut)} ? 'readonly-control' : ''"
+                                            th:readonly="${!#strings.isEmpty(checkOut)}">
+                                    </div>
+                                </div>
+
+                                <!-- Room Selection (Normal or Readonly) -->
+                                <div th:if="${selectedRoom == null}" class="mb-4">
+                                    <div class="mb-3">
+                                        <label class="label-premium">Loại phòng</label>
+                                        <select class="form-select form-control-premium" id="roomTypeSelect" required>
+                                            <option value="">-- Chọn loại phòng --</option>
+                                            <option th:each="type : ${roomTypes}" th:value="${type.id}"
+                                                th:text="${type.name}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="label-premium">Số phòng & Tên phòng</label>
+                                        <select class="form-select form-control-premium" name="roomId" id="roomSelect"
+                                            required disabled>
+                                            <option value="">-- Chọn phòng --</option>
+                                            <option th:each="room : ${rooms}" th:value="${room.id}"
+                                                th:data-type="${room.roomType != null ? room.roomType.id : ''}"
+                                                th:data-price="${room.price != null ? room.price : 0}"
+                                                th:data-status="${room.status.name()}"
+                                                th:text="${(room.roomNumber != null ? room.roomNumber : '') + ' - ' + (room.name != null ? room.name : '') + (room.status.name() == 'MAINTENANCE' ? ' (Đang sửa chữa)' : '')}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <th:block th:if="${selectedRoom != null}">
+                                    <input type="hidden" name="roomId" th:value="${selectedRoom.id}" id="roomSelect">
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-sm-6">
+                                            <label class="label-premium">Loại phòng <span
+                                                    class="readonly-label-badge">Đã chọn</span></label>
+                                            <input type="text"
+                                                class="form-control form-control-premium readonly-control" readonly
+                                                th:value="${selectedRoom.roomType != null ? selectedRoom.roomType.name : 'N/A'}">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="label-premium">Số phòng <span class="readonly-label-badge">Đã
+                                                    chọn</span></label>
+                                            <input type="text"
+                                                class="form-control form-control-premium readonly-control" readonly
+                                                th:value="${selectedRoom.roomNumber}"
+                                                th:data-price="${selectedRoom.price}"
+                                                th:data-status="${selectedRoom.status.name()}" id="preSelectedRoomData">
+                                        </div>
+                                    </div>
+                                </th:block>
+
+                                <!-- Promotions -->
+                                <div class="mb-4">
+                                    <label class="label-premium">Áp dụng mã giảm giá</label>
+                                    <select class="form-select form-control-premium" name="promotionId"
+                                        id="promotionSelect">
+                                        <option value="">-- Chọn mã khuyến mãi --</option>
+                                        <option th:each="promo : ${promotions}" th:value="${promo.id}"
+                                            th:data-type="${promo.discountType}" th:data-value="${promo.discountValue}"
+                                            th:text="${promo.code + ' - ' + promo.name + ' (' + (promo.discountType.name() == 'PERCENTAGE' ? promo.discountValue + '%' : #numbers.formatDecimal(promo.discountValue, 0, 'COMMA', 0, 'POINT') + ' VND') + ')'}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Payment Summary -->
+                                <div class="payment-summary mb-4">
+                                    <h6 class="fw-bold mb-3 d-flex align-items-center">
+                                        <i class="bi bi-wallet2 me-2 text-primary"></i> Chi tiết thanh toán
+                                    </h6>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">Thời gian lưu trú:</span>
+                                        <span class="fw-bold small" id="nightsDisplay">0 đêm</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 text-success d-none"
+                                        id="discountContainer">
+                                        <span class="text-muted small">Khuyến mãi đã giảm:</span>
+                                        <span class="fw-bold small" id="discountDisplay">-0 VND</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top">
+                                        <span class="fw-bold">Số tiền cần thanh toán:</span>
+                                        <span class="fw-bold text-primary fs-4" id="totalPriceDisplay">0 VND</span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" id="submitBtn"
+                                    class="btn btn-primary btn-confirm w-100 text-uppercase shadow-sm">
+                                    Xác nhận đặt chỗ & Thanh toán <i class="bi bi-arrow-right-circle ms-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Script for room filtering and dynamic pricing -->
+    <script th:inline="javascript">
+        const roomTypeSelect = document.getElementById('roomTypeSelect');
+        const roomSelect = document.getElementById('roomSelect');
+        const checkInInput = document.getElementById('checkInInput');
+        const checkOutInput = document.getElementById('checkOutInput');
+        const nightsDisplay = document.getElementById('nightsDisplay');
+        const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Set min date to today for check-in
+        const today = new Date().toISOString().split('T')[0];
+        checkInInput.setAttribute('min', today);
+
+        // Update min date for check-out when check-in changes
+        checkInInput.addEventListener('change', function () {
+            const checkInDate = new Date(this.value);
+            const nextDay = new Date(checkInDate);
+            nextDay.setDate(nextDay.getDate() + 1);
+            const minCheckOut = nextDay.toISOString().split('T')[0];
+            checkOutInput.setAttribute('min', minCheckOut);
+
+            // Reset check-out if it's before new min date
+            if (checkOutInput.value && checkOutInput.value < minCheckOut) {
+                checkOutInput.value = minCheckOut;
+            }
+        });
+
+        function updateSummary() {
+            const checkInStr = checkInInput.value;
+            const checkOutStr = checkOutInput.value;
+
+            let selectedOption = null;
+            let price = 0;
+            let status = '';
+
+            const preSelectedData = document.getElementById('preSelectedRoomData');
+            if (preSelectedData) {
+                price = parseFloat(preSelectedData.getAttribute('data-price'));
+                status = preSelectedData.getAttribute('data-status');
+            } else if (roomSelect.tagName === 'SELECT') {
+                selectedOption = roomSelect.options[roomSelect.selectedIndex];
+                if (selectedOption && selectedOption.value) {
+                    price = parseFloat(selectedOption.getAttribute('data-price'));
+                    status = selectedOption.getAttribute('data-status');
+                }
+            }
+
+            if (status === 'MAINTENANCE') {
+                alert('⚠️ Phòng hiện đang sửa chữa, không thể đặt phòng này. Vui lòng chọn phòng khác!');
+                if (roomSelect.tagName === 'SELECT') roomSelect.value = "";
+                submitBtn.disabled = true;
+                return;
+            }
+            submitBtn.disabled = !status;
+
+            if (checkInStr && checkOutStr && status) {
+                const start = new Date(checkInStr);
+                const end = new Date(checkOutStr);
+                const diffTime = end - start;
+                const nights = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+                nightsDisplay.innerText = nights + ' đêm';
+
+                if (status) {
+                    const totalBase = price * nights;
+
+                    // Promo logic
+                    const promoSelect = document.getElementById('promotionSelect');
+                    const selectedPromo = promoSelect.options[promoSelect.selectedIndex];
+                    const discountContainer = document.getElementById('discountContainer');
+                    const discountDisplay = document.getElementById('discountDisplay');
+                    let discount = 0;
+
+                    if (selectedPromo && selectedPromo.value) {
+                        const type = selectedPromo.getAttribute('data-type');
+                        const value = parseFloat(selectedPromo.getAttribute('data-value'));
+
+                        if (type === 'PERCENTAGE') {
+                            discount = Math.round(totalBase * (value / 100));
+                        } else {
+                            discount = value;
+                        }
+
+                        if (discount > totalBase) discount = totalBase;
+
+                        discountContainer.classList.remove('d-none');
+                        discountDisplay.innerText = '-' + new Intl.NumberFormat('vi-VN').format(discount) + ' VND';
+                    } else {
+                        discountContainer.classList.add('d-none');
+                    }
+
+                    const finalTotal = totalBase - discount;
+                    totalPriceDisplay.innerText = new Intl.NumberFormat('vi-VN').format(finalTotal) + ' VND';
+                } else {
+                    totalPriceDisplay.innerText = 'Vui lòng chọn phòng';
+                    document.getElementById('discountContainer').classList.add('d-none');
+                }
+            } else {
+                nightsDisplay.innerText = '0 đêm';
+                totalPriceDisplay.innerText = '0 VND';
+                document.getElementById('discountContainer').classList.add('d-none');
+            }
+        }
+
+        const promoSelect = document.getElementById('promotionSelect');
+        if (promoSelect) {
+            promoSelect.addEventListener('change', updateSummary);
+        }
+
+        if (roomTypeSelect) {
+            roomTypeSelect.addEventListener('change', function () {
+                const typeId = this.value;
+                roomSelect.disabled = !typeId;
+
+                Array.from(roomSelect.options).forEach(option => {
+                    if (option.value === "") return;
+                    const optType = option.getAttribute('data-type');
+                    if (typeId === "" || optType === typeId) {
+                        option.style.display = "";
+                    } else {
+                        option.style.display = "none";
+                    }
+                });
+                roomSelect.value = "";
+                updateSummary();
+            });
+        }
+
+        if (roomSelect && roomSelect.tagName === 'SELECT') {
+            roomSelect.addEventListener('change', updateSummary);
+        }
+
+        if (checkInInput) checkInInput.addEventListener('change', updateSummary);
+        if (checkOutInput) checkOutInput.addEventListener('change', updateSummary);
+
+        // Run on load
+        updateSummary();
+    </script>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

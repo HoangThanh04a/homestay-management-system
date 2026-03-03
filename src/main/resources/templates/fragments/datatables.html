@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="datatables-css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.min.css">
+
+    <style>
+        /* Custom DataTables styling */
+        .dataTables_wrapper {
+            padding: 20px 0;
+        }
+
+        .dataTables_filter input {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin-left: 8px;
+        }
+
+        .dataTables_length select {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin: 0 8px;
+        }
+
+        table.dataTable thead th {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        table.dataTable tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .dataTables_info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .dataTables_paginate .paginate_button {
+            border-radius: 6px;
+            margin: 0 2px;
+        }
+
+        .dataTables_paginate .paginate_button.current {
+            background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+            color: white !important;
+            border-color: #0d6efd;
+        }
+
+        .dataTables_paginate .paginate_button:hover {
+            background: #e9ecef;
+            border-color: #dee2e6;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- DataTables JavaScript -->
+    <div th:fragment="datatables-js">
+        <script src="https://cdn.datatables.net/2.3.6/js/dataTables.min.js"></script>
+        <script src="https://cdn.datatables.net/responsive/3.0.0/js/dataTables.responsive.min.js"></script>
+
+        <script>
+            // Default DataTables configuration with Vietnamese language
+            $(document).ready(function () {
+                $.extend(true, $.fn.dataTable.defaults, {
+                    language: {
+                        "sProcessing": "Đang xử lý...",
+                        "sLengthMenu": "Hiển thị _MENU_ mục",
+                        "sZeroRecords": "Không tìm thấy dữ liệu",
+                        "sInfo": "Đang hiển thị _START_ đến _END_ trong tổng số _TOTAL_ mục",
+                        "sInfoEmpty": "Đang hiển thị 0 đến 0 trong tổng số 0 mục",
+                        "sInfoFiltered": "(được lọc từ _MAX_ mục)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Tìm kiếm:",
+                        "sUrl": "",
+                        "oPaginate": {
+                            "sFirst": "Đầu",
+                            "sPrevious": "Trước",
+                            "sNext": "Sau",
+                            "sLast": "Cuối"
+                        }
+                    },
+                    responsive: true,
+                    searching: false,
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tất cả"]],
+                    order: [[0, 'desc']]
+                });
+
+                // Initialize all tables with class 'datatable'
+                $('.datatable').each(function () {
+                    if (!$.fn.DataTable.isDataTable(this)) {
+                        $(this).DataTable();
+                    }
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>

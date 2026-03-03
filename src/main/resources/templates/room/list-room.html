@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Danh sách Phòng')}">
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-door-open"></i> Quản lý Phòng</h2>
+            <a th:href="@{/rooms/create}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Thêm Phòng Mới
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã Phòng</th>
+                            <th>Loại Phòng</th>
+                            <th>Tình Trạng</th>
+                            <th>Giá Hiện Tại</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="room : ${rooms}">
+                            <td th:text="${room.roomNumber}"></td>
+                            <td th:text="${room.roomType.name}"></td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${room.status.name() == 'AVAILABLE'} ? 'bg-success' : 
+                                                       (${room.status.name() == 'OCCUPIED'} ? 'bg-danger' : 
+                                                        (${room.status.name() == 'CLEANING'} ? 'bg-warning' : 'bg-secondary'))"
+                                      th:text="${room.status}"></span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(room.currentPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                            <td>
+                                <a th:href="@{/rooms/edit/{id}(id=${room.id})}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:href="@{/rooms/delete/{id}(id=${room.id})}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Bạn có chắc muốn xóa phòng này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+

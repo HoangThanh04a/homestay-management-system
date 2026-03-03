@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa Homestay - Partner Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        /* Map Styles */
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .map-instructions {
+            background: linear-gradient(135deg, #198754 0%, #157347 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        /* Amenity Checkbox Styles */
+        .amenity-checkbox {
+            position: relative;
+            display: block;
+        }
+
+        .amenity-checkbox input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .amenity-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+        }
+
+        .amenity-label:hover {
+            border-color: #198754;
+            background-color: rgba(25, 135, 84, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.15);
+        }
+
+        .amenity-checkbox input[type="checkbox"]:checked~.amenity-label {
+            border-color: #198754;
+            background: linear-gradient(135deg, rgba(25, 135, 84, 0.1) 0%, rgba(25, 135, 84, 0.05) 100%);
+            font-weight: 600;
+        }
+
+        .amenity-checkbox input[type="checkbox"]:checked~.amenity-label i {
+            color: #198754 !important;
+        }
+
+        .amenity-checkbox input[type="checkbox"]:checked~.amenity-label::after {
+            content: '\F633';
+            /* Check circle icon */
+            font-family: 'bootstrap-icons';
+            position: absolute;
+            right: 12px;
+            color: #198754;
+            font-size: 1.1rem;
+        }
+
+        .amenity-icon {
+            font-size: 1.25rem;
+            margin-right: 12px;
+            color: #6c757d;
+            transition: color 0.3s;
+        }
+
+        .section-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .ck-editor__editable {
+            min-height: 250px;
+            border-radius: 0 0 12px 12px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/homestay/homestays}"
+                                class="text-decoration-none text-success">Homestay Của Tôi</a></li>
+                        <li class="breadcrumb-item active">Chỉnh sửa</li>
+                    </ol>
+                </nav>
+
+                <div class="card p-4 mx-auto" style="max-width: 1000px;">
+                    <h2 class="fw-bold mb-4 text-dark"><i class="bi bi-pencil-square text-success me-2"></i> Chỉnh Sửa
+                        Homestay</h2>
+
+                    <form th:action="@{/homestay/homestays/update/{id}(id=${homestay.id})}" th:object="${homestay}"
+                        method="post" enctype="multipart/form-data" class="row g-4" id="editForm">
+                        <input type="hidden" th:field="*{id}" />
+
+                        <!-- Rejection Alert -->
+                        <div th:if="${homestay.verificationStatus.name() == 'REJECTED'}" class="col-12">
+                            <div class="alert alert-danger border-0 shadow-sm rounded-4 d-flex align-items-center p-4">
+                                <i class="bi bi-exclamation-octagon-fill fs-1 me-4"></i>
+                                <div>
+                                    <h5 class="alert-heading fw-bold mb-1">Homestay bị từ chối duyệt</h5>
+                                    <p class="mb-2"
+                                        th:text="${homestay.verificationNotes ?: 'Vui lòng kiểm tra lại thông tin và hình ảnh.'}">
+                                    </p>
+                                    <hr class="my-2 opacity-25">
+                                    <small class="mb-0">Sau khi chỉnh sửa xong, hãy nhấn nút <strong>"Gửi Duyệt
+                                            Lại"</strong> bên dưới để Admin xem xét lại.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Basic Info -->
+                        <div class="col-md-12">
+                            <label class="form-label">Tên Homestay <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{name}" required />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Mô Tả Chi Tiết</label>
+                            <textarea class="form-control" th:field="*{description}" id="editor"></textarea>
+                        </div>
+
+                        <!-- Map Section -->
+                        <div class="col-12 mt-4">
+                            <div class="section-header">
+                                <h5 class="mb-0 fw-bold"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Vị Trí Trên
+                                    Bản Đồ</h5>
+                            </div>
+                            <div class="map-instructions shadow-sm">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                                    <div>
+                                        <div class="fw-bold">Hướng dẫn:</div>
+                                        <small>Nhấp chuột trực tiếp vào bản đồ hoặc kéo thả dấu đánh dấu để chọn vị trí
+                                            chính xác của Homestay.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="map"></div>
+                            <input type="hidden" id="latitude" th:field="*{latitude}" />
+                            <input type="hidden" id="longitude" th:field="*{longitude}" />
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-12">
+                            <label class="form-label">Địa Chỉ <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{address}" id="addressInput" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Thành Phố</label>
+                            <input type="text" class="form-control" th:field="*{city}" id="cityInput" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Quận/Huyện</label>
+                            <input type="text" class="form-control" th:field="*{district}" id="districtInput" />
+                        </div>
+
+                        <!-- Pricing & Capacity removed -->
+
+                        <div class="col-12 mt-5">
+                            <h5 class="fw-bold mb-3 border-bottom pb-2 text-success"><i class="bi bi-stars"></i> Tiện
+                                Nghi & Dịch Vụ</h5>
+                            <div class="row g-3">
+                                <!-- Group: Giải trí -->
+                                <div class="col-lg-3 col-md-6 mb-4">
+                                    <h6 class="fw-bold text-success mb-2 small"><i class="bi bi-joystick me-1"></i>Giải
+                                        Trí</h6>
+                                    <div th:each="amenity : ${allAmenities}"
+                                        th:if="${amenity.type == 'Giải trí' or amenity.type == null}" class="mb-2">
+                                        <div class="amenity-card py-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" th:value="${amenity.id}"
+                                                    th:field="*{amenities}" th:id="'amenity-' + ${amenity.id}">
+                                                <label class="form-check-label d-flex align-items-center ms-2"
+                                                    th:for="'amenity-' + ${amenity.id}">
+                                                    <i th:class="${amenity.icon + ' me-2 text-success'}"></i>
+                                                    <span class="small" th:text="${amenity.name}">Amenity</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Group: Không gian -->
+                                <div class="col-lg-3 col-md-6 mb-4">
+                                    <h6 class="fw-bold text-success mb-2 small"><i
+                                            class="bi bi-house-door me-1"></i>Không Gian</h6>
+                                    <div th:each="amenity : ${allAmenities}" th:if="${amenity.type == 'Không gian'}"
+                                        class="mb-2">
+                                        <div class="amenity-card py-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" th:value="${amenity.id}"
+                                                    th:field="*{amenities}" th:id="'amenity-' + ${amenity.id}">
+                                                <label class="form-check-label d-flex align-items-center ms-2"
+                                                    th:for="'amenity-' + ${amenity.id}">
+                                                    <i th:class="${amenity.icon + ' me-2 text-success'}"></i>
+                                                    <span class="small" th:text="${amenity.name}">Amenity</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Group: Buffet & Ăn uống -->
+                                <div class="col-lg-3 col-md-6 mb-4">
+                                    <h6 class="fw-bold text-success mb-2 small"><i class="bi bi-egg-fried me-1"></i>Ẩm
+                                        Thực & Buffet</h6>
+                                    <div th:each="amenity : ${allAmenities}"
+                                        th:if="${amenity.name.contains('Buffet') or amenity.type == 'Ẩm thực'}"
+                                        class="mb-2">
+                                        <div class="amenity-card py-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" th:value="${amenity.id}"
+                                                    th:field="*{amenities}" th:id="'amenity-' + ${amenity.id}">
+                                                <label class="form-check-label d-flex align-items-center ms-2"
+                                                    th:for="'amenity-' + ${amenity.id}">
+                                                    <i th:class="${amenity.icon + ' me-2 text-success'}"></i>
+                                                    <span class="small" th:text="${amenity.name}">Amenity</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Group: Ngoài trời & Khác -->
+                                <div class="col-lg-3 col-md-6 mb-4">
+                                    <h6 class="fw-bold text-success mb-2 small"><i class="bi bi-tree me-1"></i>Tiện Ích
+                                        Khác</h6>
+                                    <div th:each="amenity : ${allAmenities}"
+                                        th:if="${amenity.type == 'Ngoài trời' or amenity.type == 'Di chuyển' or (amenity.type == 'Khác' and !amenity.name.contains('Buffet'))}"
+                                        class="mb-2">
+                                        <div class="amenity-card py-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" th:value="${amenity.id}"
+                                                    th:field="*{amenities}" th:id="'amenity-' + ${amenity.id}">
+                                                <label class="form-check-label d-flex align-items-center ms-2"
+                                                    th:for="'amenity-' + ${amenity.id}">
+                                                    <i th:class="${amenity.icon + ' me-2 text-success'}"></i>
+                                                    <span class="small" th:text="${amenity.name}">Amenity</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Management -->
+                        <div class="col-12 mt-5">
+                            <div class="section-header"
+                                style="background: linear-gradient(135deg, #198754 0%, #157347 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <h5 class="mb-0"><i class="bi bi-images me-2"></i>Quản Lý Hình Ảnh</h5>
+                            </div>
+
+                            <!-- Current Images -->
+                            <div class="mb-4">
+                                <label class="form-label text-success fw-bold mb-3">Hình ảnh hiện tại</label>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <div th:each="img : ${#strings.arraySplit(homestay.images, ',')}"
+                                        class="position-relative">
+                                        <img th:src="${img}" class="rounded-3 shadow-sm"
+                                            style="width: 120px; height: 120px; object-fit: cover;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="image-container shadow-sm p-4"
+                                style="border: 2px dashed #e9ecef; padding: 20px; border-radius: 15px; background-color: #fdfdfd;">
+                                <label class="form-label text-success fw-bold mb-3">
+                                    <i class="bi bi-cloud-upload-fill me-2"></i> Thêm ảnh mới từ máy tính
+                                </label>
+                                <input type="file" name="imageFiles" id="imageFiles" class="form-control" multiple
+                                    accept="image/*" />
+                                <div class="form-text mt-2">
+                                    <i class="bi bi-info-circle me-1"></i> Chọn thêm ảnh để làm phong phú bộ sưu tập của
+                                    bạn.
+                                </div>
+                                <div id="imagePreview" class="mt-3 d-flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 text-end mt-5 pb-5">
+                            <a th:href="@{/homestay/homestays}" class="btn btn-light rounded-pill px-4 me-2">Hủy Bỏ</a>
+
+                            <!-- Re-request button for rejected status -->
+                            <button th:if="${homestay.verificationStatus.name() == 'REJECTED'}" type="button"
+                                class="btn btn-warning rounded-pill px-4 me-2 shadow-sm border-0"
+                                onclick="document.getElementById('reRequestForm').submit()">
+                                <i class="bi bi-send-check-fill me-2"></i> Gửi Duyệt Lại
+                            </button>
+
+                            <button type="submit" class="btn btn-success rounded-pill px-5 shadow border-0"
+                                style="padding: 12px 40px !important;">
+                                <i class="bi bi-check-circle me-2"></i> Lưu Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Hidden form for re-request -->
+                    <form th:if="${homestay.verificationStatus.name() == 'REJECTED'}"
+                        th:action="@{/homestay/homestays/{id}/re-request(id=${homestay.id})}" id="reRequestForm"
+                        method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script th:inline="javascript">
+        // Initialize CKEditor
+        let editorInstance;
+        ClassicEditor
+            .create(document.querySelector('#editor'))
+            .then(editor => {
+                editorInstance = editor;
+            })
+            .catch(error => { console.error(error); });
+
+        // Image Preview Logic
+        const imageFiles = document.getElementById('imageFiles');
+        const imagePreview = document.getElementById('imagePreview');
+
+        imageFiles.addEventListener('change', function () {
+            imagePreview.innerHTML = '';
+            if (this.files) {
+                Array.from(this.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const div = document.createElement('div');
+                        div.className = 'position-relative';
+                        div.innerHTML = `
+                            <img src="${e.target.result}" class="rounded-3 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
+                        `;
+                        imagePreview.appendChild(div);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+
+        const editForm = document.getElementById('editForm');
+        editForm.addEventListener('submit', function (e) {
+            // Sync CKEditor
+            if (editorInstance) {
+                document.querySelector('#editor').value = editorInstance.getData();
+            }
+        });
+
+        // Initialize Map
+        document.addEventListener('DOMContentLoaded', function () {
+            var initialLat = /*[[${homestay.latitude}]]*/ 21.0285;
+            var initialLng = /*[[${homestay.longitude}]]*/ 105.8542;
+
+            // If coordinates are missing, default to center of Vietnam
+            if (!initialLat || !initialLng) {
+                initialLat = 21.0285;
+                initialLng = 105.8542;
+            }
+
+            var map = L.map('map').setView([initialLat, initialLng], 15);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            // Fix gray map issue
+            setTimeout(function () {
+                map.invalidateSize();
+            }, 800);
+
+            var marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+            // Update cords on marker drag
+            marker.on('dragend', function (e) {
+                var lat = marker.getLatLng().lat;
+                var lng = marker.getLatLng().lng;
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lng;
+                updateAddress(lat, lng);
+            });
+
+            // Update cords on map click
+            map.on('click', function (e) {
+                var lat = e.latlng.lat;
+                var lng = e.latlng.lng;
+                marker.setLatLng(e.latlng);
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lng;
+                updateAddress(lat, lng);
+            });
+
+            function updateAddress(lat, lng) {
+                // Add accept-language=vi for correct Vietnamese accents
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=vi&addressdetails=1`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.display_name) {
+                            document.getElementById('addressInput').value = data.display_name;
+                            const addr = data.address || {};
+
+                            // Priority for Vietnamese administrative units
+                            const city = addr.city || addr.province || addr.state || addr.town || "";
+                            const district = addr.district || addr.city_district || addr.county || addr.suburb || addr.quarter || addr.neighbourhood || "";
+
+                            if (city) document.getElementById('cityInput').value = city;
+                            if (district) document.getElementById('districtInput').value = district;
+                        }
+                    })
+                    .catch(err => console.error("Geocoding error:", err));
+            }
+        });
+    </script>
+</body>
+
+</html>

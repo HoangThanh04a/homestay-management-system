@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('Layout Template')}"></head>
+
+<body>
+    <div th:fragment="layout(content, title)" class="container-fluid px-0">
+        <!-- Top Navbar for Users -->
+        <div sec:authorize="hasRole('USER')" th:replace="~{fragments/navbar :: navbar}"></div>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <nav sec:authorize="!hasRole('USER')" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                    <div class="position-sticky pt-3">
+                        <div class="sidebar-brand">
+                            <div class="mb-2">
+                                <i class="bi bi-house-heart-fill" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="mb-0 fw-bold">Homestay Booking</h5>
+                        </div>
+
+                        <!-- User Info -->
+                        <div class="text-white text-center mb-4 mx-3 p-3"
+                            style="background: rgba(255,255,255,0.1); border-radius: 12px; backdrop-filter: blur(5px);">
+                            <img th:src="@{https://ui-avatars.com/api/(name=${#authentication.name},background='random',color='fff')}"
+                                class="rounded-circle border border-2 border-white-50 mb-2" width="45" height="45"
+                                style="object-fit: cover;">
+                            <div class="mt-1 text-truncate">
+                                <small class="text-white-50">Xin chào</small><br>
+                                <strong sec:authentication="name" class="fs-6">User</strong>
+                            </div>
+                            <form th:action="@{/logout}" method="post" class="mt-3">
+                                <button type="submit" class="btn btn-sm btn-light w-100 fw-bold text-primary">
+                                    <i class="bi bi-box-arrow-right"></i> Đăng Xuất
+                                </button>
+                            </form>
+                        </div>
+
+                        <h6
+                            class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-white-50 text-uppercase">
+                            <span>Menu Chính</span>
+                        </h6>
+
+                        <ul class="nav flex-column mb-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/dashboard}">
+                                    <i class="bi bi-speedometer2"></i> Trang chủ
+                                </a>
+                            </li>
+
+                            <!-- USER MENU -->
+                            <th:block sec:authorize="hasRole('USER')">
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/user/bookings}">
+                                        <i class="bi bi-calendar-check"></i> Lịch Sử Đặt Phòng
+                                    </a>
+                                </li>
+                                <!-- Common Menu for All Authenticated Users -->
+                                <li class="nav-item border-top mt-2 pt-2">
+                                    <a class="nav-link" th:href="@{/user/profile}">
+                                        <i class="bi bi-person-badge"></i> Hồ Sơ Cá Nhân
+                                    </a>
+                                </li>
+                            </th:block>
+
+                            <!-- HOMESTAY OWNER MENU -->
+                            <th:block sec:authorize="hasRole('HOMESTAY')">
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/homestay/homestays}">
+                                        <i class="bi bi-houses"></i> Quản Lý Homestay
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/homestay/rooms}">
+                                        <i class="bi bi-door-open"></i> Quản Lý Phòng
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/homestay/bookings}">
+                                        <i class="bi bi-journal-text"></i> Quản Lý Booking
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/homestay/revenue}">
+                                        <i class="bi bi-graph-up-arrow"></i> Doanh Thu
+                                    </a>
+                                <li class="nav-item border-top mt-2 pt-2">
+                                    <a class="nav-link" th:href="@{/homestay/profile}">
+                                        <i class="bi bi-person-badge"></i> Hồ Sơ Chủ Nhà
+                                    </a>
+                                </li>
+                            </th:block>
+
+                            <!-- ADMIN MENU -->
+                            <th:block sec:authorize="hasRole('ADMIN')">
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/users}">
+                                        <i class="bi bi-people-fill"></i> Quản Lý Users
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/homestays}">
+                                        <i class="bi bi-house-gear-fill"></i> Quản Lý Homestay
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/room-types}">
+                                        <i class="bi bi-tags-fill"></i> Quản Lý Loại Phòng
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/rooms}">
+                                        <i class="bi bi-door-open-fill"></i> Quản Lý Phòng
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/amenities}">
+                                        <i class="bi bi-grid-3x3-gap-fill"></i> Quản Lý Tiện Ích
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/bookings}">
+                                        <i class="bi bi-calendar-check-fill"></i> Quản Lý Booking
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/messages}">
+                                        <i class="bi bi-chat-dots-fill"></i> Nhắn Tin
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/reports}">
+                                        <i class="bi bi-flag-fill"></i> Báo Cáo & Khiếu Nại
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/admin/upgrade-requests}">
+                                        <i class="bi bi-person-up"></i> Yêu Cầu Nâng Cấp
+                                    </a>
+                                </li>
+                                <li class="nav-item border-top mt-2 pt-2">
+                                    <a class="nav-link" th:href="@{/user/profile}">
+                                        <i class="bi bi-person-badge"></i> Hồ Sơ Admin
+                                    </a>
+                                </li>
+                            </th:block>
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- Main content -->
+                <main
+                    th:class="${#authorization.expression('hasRole(''USER'')')} ? 'col-12 main-user-content' : 'col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content'">
+                    <div class="content-wrapper">
+                        <!-- Alert Messages -->
+                        <div th:if="${message}" class="alert alert-success alert-dismissible fade show shadow-sm"
+                            role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <span th:text="${message}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show show shadow-sm"
+                            role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <!-- Content Injection -->
+                        <div th:insert="${content}" class="fade-in-up">Content goes here</div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer for Users - Outside the row grid -->
+        <div sec:authorize="hasRole('USER')" th:replace="~{fragments/common :: footer}"></div>
+
+        <style>
+            .main-user-content {
+                min-height: calc(100vh - 160px);
+                /* Adjust based on navbar + footer height */
+                display: flex;
+                flex-direction: column;
+            }
+
+            .content-wrapper {
+                flex: 1;
+                padding: 2rem 1rem;
+                animation: fadeInUp 0.5s ease-out;
+            }
+
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .sidebar {
+                background: #1a1a1a;
+                min-height: 100vh;
+                box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-link {
+                color: rgba(255, 255, 255, 0.7);
+                padding: 12px 20px;
+                border-radius: 8px;
+                margin: 4px 12px;
+                transition: all 0.3s ease;
+            }
+
+            .nav-link:hover,
+            .nav-link.active {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+            }
+        </style>
+        <!-- Bootstrap 5 JS Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Server logging to Client Console -->
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            const serverLog = /*[[${consoleLog}]]*/ null;
+            const serverError = /*[[${consoleError}]]*/ null;
+            const currentUser = /*[[${#authentication != null ? #authentication.name : 'Anonymous'}]]*/ 'Anonymous';
+
+            if (serverLog) {
+                console.log('%c ' + serverLog, 'background: #222; color: #bada55; enable: true; padding: 4px; border-radius: 4px;');
+            }
+            if (serverError) {
+                console.error('%c ' + serverError, 'background: #ffe6e6; color: #d00; padding: 4px; border-radius: 4px;');
+            }
+
+            // Always log current user status
+            console.log('%c Current User: ' + currentUser, 'color: #007bff; font-weight: bold;');
+
+            // Active Menu Highlighting (Client-side)
+            document.addEventListener('DOMContentLoaded', function () {
+                const currentPath = window.location.pathname;
+                const navLinks = document.querySelectorAll('.nav-link');
+                navLinks.forEach(link => {
+                    if (link.getAttribute('href') === currentPath) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            /*]]>*/
+        </script>
+    </div>
+</body>
+
+</html>

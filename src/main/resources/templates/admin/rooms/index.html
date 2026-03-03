@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Quản Lý Phòng')}">
+
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-door-open-fill"></i> Quản Lý Phòng</h1>
+            <a th:href="@{/admin/rooms/create}" class="btn btn-primary shadow-sm rounded-pill px-4">
+                <i class="bi bi-plus-lg me-2"></i> Thêm Phòng Mới
+            </a>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}"
+            class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm border-0"
+            role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Danh sách Phòng toàn hệ thống</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Tên Phòng</th>
+                                <th>Loại Phòng</th>
+                                <th>Homestay</th>
+                                <th>Giá / Đêm</th>
+                                <th>Phòng Ngủ</th>
+                                <th>WC</th>
+                                <th>Trạng Thái</th>
+                                <th class="text-center pe-4">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(rooms)}">
+                                <td colspan="6" class="text-center py-5 text-muted">Chưa có dữ liệu phòng.</td>
+                            </tr>
+                            <tr th:each="r : ${rooms}">
+                                <td class="ps-4 fw-bold" th:text="${r.name}">Phòng DELUXE</td>
+                                <td>
+                                    <span class="badge px-3 py-2 fw-bold" th:if="${r.roomType != null}"
+                                        th:style="'background-color: ' + ${r.roomType.colorCode} + ' !important; color: white !important; box-shadow: 0 4px 10px ' + ${r.roomType.colorCode} + '33 !important; border-radius: 8px;'"
+                                        th:text="${r.roomType.name}">Deluxe</span>
+                                    <span class="badge bg-light text-muted border px-3 py-2 rounded-3"
+                                        th:unless="${r.roomType != null}">Chưa phân loại</span>
+                                </td>
+                                <td th:text="${r.homestay.name}">Homestay A</td>
+                                <td class="text-primary fw-bold" th:text="${#numbers.formatCurrency(r.price)}">500.000
+                                    VND</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border rounded-pill px-3"
+                                        th:text="${r.numberOfBedrooms ?: 0}">0</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border rounded-pill px-3"
+                                        th:text="${r.numberOfBathrooms ?: 0}">0</span>
+                                </td>
+                                <td>
+                                    <span th:if="${r.status.name() == 'AVAILABLE'}"
+                                        class="badge bg-success bg-opacity-10 text-success px-3">Trống</span>
+                                    <span th:if="${r.status.name() == 'BOOKED'}"
+                                        class="badge bg-warning bg-opacity-10 text-warning px-3">Đang thuê</span>
+                                    <span th:if="${r.status.name() == 'MAINTENANCE'}"
+                                        class="badge bg-danger bg-opacity-10 text-danger px-3">Bảo trì</span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a th:href="@{/admin/rooms/edit/{id}(id=${r.id})}"
+                                        class="btn btn-sm btn-info text-white rounded-3 mx-1">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger rounded-3"
+                                        th:onclick="'confirmDelete(' + ${r.id} + ', \'' + ${r.name} + '\')'">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DELETE MODAL -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow rounded-4">
+                    <div class="modal-header bg-danger text-white border-0">
+                        <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <i class="bi bi-trash-fill text-danger fs-1 mb-3 d-block"></i>
+                        <p class="mb-1">Bạn có chắc chắn muốn xóa phòng</p>
+                        <h4 class="fw-bold" id="deleteRoomName"></h4>
+                    </div>
+                    <div class="modal-footer border-0 p-3 justify-content-center">
+                        <button type="button" class="btn btn-light rounded-pill px-4"
+                            data-bs-dismiss="modal">Hủy</button>
+                        <a href="#" id="btnConfirmDelete" class="btn btn-danger rounded-pill px-4 shadow-sm">Xóa vĩnh
+                            viễn</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function confirmDelete(id, name) {
+                document.getElementById('deleteRoomName').innerText = name;
+                document.getElementById('btnConfirmDelete').href = '/admin/rooms/delete/' + id;
+                new bootstrap.Modal(document.getElementById('deleteModal')).show();
+            }
+        </script>
+    </div>
+</body>
+
+</html>

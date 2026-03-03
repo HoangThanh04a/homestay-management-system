@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển - Kênh Đối Tác</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #198754 0%, #157347 100%);
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card-stats {
+            border: none;
+            border-radius: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .card-stats:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeInDown">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-success bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-speedometer2 fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-host text-transparent bg-clip-text">Tổng Quan Kinh Doanh</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">PARTNER PANEL</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Chào mừng bạn trở lại! Cập nhật tình hình kinh doanh
+                                homestay của bạn.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge bg-white text-dark shadow-sm p-2 rounded-pill border fw-normal px-3">
+                            <i class="bi bi-calendar3 me-2 text-success"></i>
+                            <span
+                                th:text="${#temporals.format(#temporals.createNow(), 'EEEE, dd MMMM yyyy')}">Date</span>
+                        </span>
+                    </div>
+                </div>
+
+                <style>
+                    .bg-gradient-host {
+                        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md">
+                        <div class="card card-stats shadow-sm bg-success text-white h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50 mb-1 small text-uppercase">Số Homestay</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${homestaysCount ?: 0}">0</h2>
+                                    </div>
+                                    <i class="bi bi-house-door fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="card card-stats shadow-sm bg-info text-white h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50 mb-1 small text-uppercase">Số Phòng</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${roomsCount ?: 0}">0</h2>
+                                    </div>
+                                    <i class="bi bi-door-open fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="card card-stats shadow-sm bg-primary text-white h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50 mb-1 small text-uppercase">Tổng Đặt Phòng</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${totalBookings ?: 0}">0</h2>
+                                    </div>
+                                    <i class="bi bi-calendar-check fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="card card-stats shadow-sm bg-danger text-white h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50 mb-1 small text-uppercase">Khuyến Mãi</h6>
+                                        <h2 class="fw-bold mb-0">PROMO</h2>
+                                    </div>
+                                    <i class="bi bi-gift fs-1 opacity-50"></i>
+                                </div>
+                                <a th:href="@{/homestay/promotions}"
+                                    class="text-white-50 small text-decoration-none d-block mt-2">Quản lý <i
+                                        class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="card card-stats shadow-sm bg-warning text-dark h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-black-50 mb-1 small text-uppercase">Đánh Giá TB</h6>
+                                        <h2 class="fw-bold mb-0"
+                                            th:text="${#numbers.formatDecimal(avgRating ?: 0.0, 1, 1)}">0.0</h2>
+                                    </div>
+                                    <i class="bi bi-star fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Revenue Summary & Chart -->
+                    <div class="col-lg-12">
+                        <div class="card border-0 shadow-sm rounded-4 p-4">
+                            <div class="row align-items-center mb-4">
+                                <div class="col-md-6">
+                                    <h5 class="fw-bold mb-1">Cơ Cấu Doanh Thu</h5>
+                                    <p class="text-muted small mb-0">Tỷ lệ đóng góp doanh thu của các Homestay (Tổng
+                                        tích lũy)</p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <h2 class="fw-bold text-success mb-0"
+                                        th:text="'₫' + ${#numbers.formatDecimal(revenue ?: 0, 0, 'COMMA', 0, 'POINT')}">
+                                        ₫0</h2>
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3">Tổng thu
+                                        nhập</span>
+                                </div>
+                            </div>
+
+                            <div class="row align-items-center">
+                                <div class="col-md-7">
+                                    <div style="height: 350px;">
+                                        <canvas id="revenuePieChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div id="chartLegend" class="d-flex flex-column gap-3">
+                                        <!-- Legend will be generated or styled here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('revenuePieChart').getContext('2d');
+            const homestayData = /*[[${homestayRevenue}]]*/ {};
+
+            const labels = Object.keys(homestayData);
+            const values = Object.values(homestayData);
+
+            if (labels.length === 0) {
+                ctx.font = "16px Inter";
+                ctx.fillStyle = "#666";
+                ctx.textAlign = "center";
+                ctx.fillText("Chưa có dữ liệu doanh thu", ctx.canvas.width / 2, ctx.canvas.height / 2);
+                return;
+            }
+
+            const colors = [
+                '#198754', '#0d6efd', '#ffc107', '#dc3545', '#6610f2',
+                '#6f42c1', '#d63384', '#fd7e14', '#20c997', '#0dcaf0'
+            ];
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            display: true,
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 13
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.label || '';
+                                    let value = context.parsed;
+                                    let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    let percentage = Math.round((value / total) * 100);
+                                    return label + ': ' + new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value) + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

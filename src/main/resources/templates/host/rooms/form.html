@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${room.id} ? 'Cập Nhật Phòng' : 'Thêm Phòng Mới'">Phòng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #198754 0%, #157347 100%);
+            border: none;
+            padding: 12px 40px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h3 fw-bold mb-0 text-dark">
+                        <i class="bi bi-door-open-fill text-success me-2"></i>
+                        <span th:text="${room.id} ? 'Cập Nhật Phòng' : 'Thêm Phòng Mới'"></span>
+                    </h1>
+                    <a th:href="@{/homestay/rooms}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="bi bi-arrow-left me-2"></i> Quay Lại
+                    </a>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card p-4 p-md-5">
+                            <form th:action="@{/homestay/rooms/save}" th:object="${room}" method="post">
+                                <input type="hidden" th:field="*{id}" />
+                                <div class="mb-4">
+                                    <label class="form-label">Chọn Homestay <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="homestay.id" required>
+                                        <option value="">-- Chọn Homestay --</option>
+                                        <option th:each="h : ${homestays}" th:value="${h.id}" th:text="${h.name}"
+                                            th:selected="${room.homestay != null and room.homestay.id == h.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Tên Phòng / Số Phòng <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{name}"
+                                        placeholder="Ví dụ: Phòng 101, Phòng A1..." required>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Loại Phòng <span class="text-danger">*</span></label>
+                                    <select class="form-select" th:field="*{roomType}" required>
+                                        <option value="">-- Chọn Loại Phòng --</option>
+                                        <option th:each="t : ${roomTypes}" th:value="${t.id}" th:text="${t.name}">
+                                        </option>
+                                    </select>
+                                    <div class="mt-2" th:if="${#lists.isEmpty(roomTypes)}">
+                                        <small class="text-danger">Bạn chưa có loại phòng nào. <a
+                                                th:href="@{/homestay/room-types/create}">Thêm ngay!</a></small>
+                                    </div>
+                                </div>
+
+                                <div class="row g-4 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Giá Phòng (VNĐ / Đêm) <span
+                                                class="text-danger">*</span></label>
+                                        <input type="number" class="form-control fw-bold text-success"
+                                            id="priceDisplayInput" placeholder="Ví dụ: nhập 100 = 100.000 VND" required
+                                            min="0">
+                                        <input type="hidden" th:field="*{price}" id="priceHiddenInput">
+                                        <small class="form-text text-muted">Nhập số (ví dụ: 100), hệ thống tự hiểu là
+                                            x1000 VND</small>
+                                        <div class="mt-2">
+                                            <strong>Giá thực tế: <span id="pricePreview" class="text-success">0
+                                                    VND</span></strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Trạng Thái</label>
+                                        <select class="form-select" th:field="*{status}">
+                                            <option value="AVAILABLE">Trống</option>
+                                            <option value="BOOKED">Đang thuê</option>
+                                            <option value="MAINTENANCE">Bảo trì</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-4 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số Phòng Ngủ</label>
+                                        <input type="number" class="form-control" th:field="*{numberOfBedrooms}"
+                                            min="0">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số WC / Phòng Tắm</label>
+                                        <input type="number" class="form-control" th:field="*{numberOfBathrooms}"
+                                            min="0">
+                                    </div>
+                                </div>
+
+                                <div class="text-center mt-5">
+                                    <button type="submit" class="btn btn-primary btn-save text-white shadow">
+                                        <i class="bi bi-save-fill me-2"></i> Lưu Thông Tin Phòng
+                                    </button>
+                                </div>
+                            </form>
+
+                            <script>
+                                document.addEventListener('DOMContentLoaded', function () {
+                                    const displayInput = document.getElementById('priceDisplayInput');
+                                    const hiddenInput = document.querySelector('input[name="price"]');
+                                    const preview = document.getElementById('pricePreview');
+
+                                    function updatePrice() {
+                                        const val = parseFloat(displayInput.value) || 0;
+                                        const actual = Math.round(val * 1000);
+                                        hiddenInput.value = actual;
+                                        preview.textContent = new Intl.NumberFormat('vi-VN').format(actual) + ' VND';
+                                    }
+
+                                    displayInput.addEventListener('input', updatePrice);
+
+                                    // Initialize from existing value if any
+                                    const currentHidden = parseFloat(hiddenInput.value) || 0;
+                                    if (currentHidden > 0) {
+                                        displayInput.value = currentHidden / 1000;
+                                        preview.textContent = new Intl.NumberFormat('vi-VN').format(currentHidden) + ' VND';
+                                    }
+                                });
+                            </script>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - Hệ thống Quản lý Homestay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .register-header h2 {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-weight: bold;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <i class="bi bi-person-plus" style="font-size: 3rem; color: #667eea;"></i>
+            <h2>Đăng Ký</h2>
+            <p class="text-muted">Tạo tài khoản mới</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label">
+                    <i class="bi bi-person"></i> Tên đăng nhập <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" id="username" th:field="*{username}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                </label>
+                <input type="email" class="form-control" id="email" th:field="*{email}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    <i class="bi bi-lock"></i> Mật khẩu <span class="text-danger">*</span>
+                </label>
+                <input type="password" class="form-control" id="password" th:field="*{password}" required minlength="6">
+                <small class="text-muted">Mật khẩu phải có ít nhất 6 ký tự</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="fullName" class="form-label">
+                    <i class="bi bi-person-badge"></i> Họ và tên
+                </label>
+                <input type="text" class="form-control" id="fullName" th:field="*{fullName}">
+            </div>
+
+            <div class="mb-3">
+                <label for="phone" class="form-label">
+                    <i class="bi bi-telephone"></i> Số điện thoại
+                </label>
+                <input type="text" class="form-control" id="phone" th:field="*{phone}">
+            </div>
+
+            <!-- Role selection removed, defaults to USER -->
+
+            <button type="submit" class="btn btn-primary btn-register">
+                <i class="bi bi-person-plus"></i> Đăng Ký
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">Đã có tài khoản? </small>
+            <a th:href="@{/login}" class="text-decoration-none fw-bold">Đăng nhập</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

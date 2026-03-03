@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Quản Trị - TripAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card-stat {
+            transition: transform 0.2s;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .card-stat:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sử dụng chung Sidebar Fragment -->
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeInDown">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-primary bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-grid-1x2 fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-admin text-transparent bg-clip-text">Bảng Điều Khiển</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">TripAI ADMIN</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Tổng quan hoạt động và các chỉ số tăng trưởng quan
+                                trọng của hệ thống.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    .bg-gradient-admin {
+                        background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Quick Stats -->
+                <div class="row g-4 mb-5">
+                    <!-- Tổng số Users -->
+                    <div class="col-md-3">
+                        <div class="card card-stat shadow-sm bg-primary text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50">Tổng Người Dùng</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${totalUsers ?: 0}">0</h2>
+                                    </div>
+                                    <i class="bi bi-people fs-1 opacity-50"></i>
+                                </div>
+                                <div class="mt-3 small">
+                                    <span class="text-white-50">Quản trị: </span><span th:text="${adminUsers}">0</span>
+                                    |
+                                    <span class="text-white-50">Chủ nhà: </span><span
+                                        th:text="${homestayUsers}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doanh Thu -->
+                    <div class="col-md-3">
+                        <div class="card card-stat shadow-sm bg-success text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50">Doanh Thu Tháng</h6>
+                                        <h3 class="fw-bold mb-0"
+                                            th:text="${#numbers.formatDecimal(monthlyRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                            0 đ</h3>
+                                    </div>
+                                    <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                                </div>
+                                <div class="mt-3 small">
+                                    <span class="text-white-50">Tổng: </span><span
+                                        th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')}">0</span>
+                                    đ |
+                                    <span class="text-white-50">Hoàn: </span><span
+                                        th:text="${#numbers.formatDecimal(totalRefunds, 0, 'COMMA', 0, 'POINT')}">0</span>
+                                    đ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bookings Mới -->
+                    <div class="col-md-3">
+                        <div class="card card-stat shadow-sm bg-warning text-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-black-50">Chờ Xác Nhận</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${pendingBookings ?: 0}">0</h2>
+                                    </div>
+                                    <i class="bi bi-calendar-event fs-1 opacity-50"></i>
+                                </div>
+                                <div class="mt-3 small">
+                                    <span class="text-black-50">Tổng tích lũy: </span><span
+                                        th:text="${totalBookings}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nâng cấp Role -->
+                    <div class="col-md-3" th:if="${pendingUpgradeRequests != null && pendingUpgradeRequests > 0}">
+                        <div class="card card-stat shadow-sm bg-info text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-white-50">Nâng Cấp Đang Chờ</h6>
+                                        <h2 class="fw-bold mb-0" th:text="${pendingUpgradeRequests}">0</h2>
+                                    </div>
+                                    <i class="bi bi-person-up fs-1 opacity-50"></i>
+                                </div>
+                                <a th:href="@{/admin/upgrade-requests}"
+                                    class="mt-3 d-block text-white text-decoration-none small">
+                                    Duyệt ngay <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Second Row: Detailed Stats -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-12">
+                        <div class="card border-0 shadow-sm rounded-4 p-3">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-4">Thống kê Homestay hệ thống</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="p-4 bg-light rounded-3 text-center border h-100">
+                                            <h6 class="text-muted mb-2">Tổng Số Homestay</h6>
+                                            <h2 class="text-success fw-bold" th:text="${totalHomestays ?: 0}">0</h2>
+                                            <a th:href="@{/admin/homestays}"
+                                                class="btn btn-sm btn-link text-decoration-none p-0 mt-2">Quản lý <i
+                                                    class="bi bi-arrow-right"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-4 bg-light rounded-3 text-center border h-100">
+                                            <h6 class="text-muted mb-2">Quản lý Khuyến Mãi</h6>
+                                            <h2 class="text-warning fw-bold"><i class="bi bi-gift"></i></h2>
+                                            <a th:href="@{/admin/promotions}"
+                                                class="btn btn-sm btn-link text-decoration-none p-0 mt-2">Truy cập <i
+                                                    class="bi bi-arrow-right"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-4 bg-light rounded-3 text-center border h-100">
+                                            <h6 class="text-muted mb-2">Tổng Khách Hàng</h6>
+                                            <h2 class="text-primary fw-bold" th:text="${totalCustomers ?: 0}">0</h2>
+                                            <a th:href="@{/admin/customers}"
+                                                class="btn btn-sm btn-link text-decoration-none p-0 mt-2">Quản lý <i
+                                                    class="bi bi-arrow-right"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Recent Activity or other sections could go here -->
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

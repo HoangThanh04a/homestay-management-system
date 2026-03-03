@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duyệt Yêu Cầu Nâng Cấp - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.min.css">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-orange-red bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-person-up fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-orange-red text-transparent bg-clip-text">Yêu Cầu Nâng
+                                    Cấp</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">PARTNERSHIP</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Xét duyệt các yêu cầu đăng ký trở thành đối tác kinh
+                                doanh homestay.</p>
+                        </div>
+                    </div>
+                    <span class="badge bg-white text-dark shadow-sm border rounded-pill px-3 py-2 fw-medium"
+                        th:text="${requests.size() + ' yêu cầu đang chờ'}">0 yêu cầu</span>
+                </div>
+
+                <style>
+                    .bg-orange-red {
+                        background: linear-gradient(135deg, #fd7e14 0%, #dc3545 100%);
+                    }
+
+                    .bg-gradient-orange-red {
+                        background: linear-gradient(135deg, #fd7e14 0%, #dc3545 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 datatable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Người dùng</th>
+                                    <th>Thông tin liên hệ</th>
+                                    <th>Trạng thái</th>
+                                    <th>Lý do</th>
+                                    <th>Bằng chứng</th>
+                                    <th>Ngày yêu cầu</th>
+                                    <th class="text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="req : ${requests}">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <img th:if="${req.avatar != null}" th:src="${req.avatar}"
+                                                class="rounded-circle me-3"
+                                                style="width: 40px; height: 40px; object-fit: cover;">
+                                            <div th:if="${req.avatar == null}"
+                                                class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center me-3"
+                                                style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person text-secondary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold" th:text="${req.fullName ?: req.username}">Name
+                                                </div>
+                                                <small class="text-muted"
+                                                    th:text="${'@' + req.username}">username</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small"><i class="bi bi-envelope me-1"></i> [[${req.email}]]
+                                        </div>
+                                        <div class="small text-muted"><i class="bi bi-telephone me-1"></i>
+                                            [[${req.phone ?: 'N/A'}]]</div>
+                                    </td>
+                                    <td>
+                                        <span
+                                            th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'PENDING'}"
+                                            class="badge bg-warning text-dark rounded-pill px-3">Đang chờ</span>
+                                        <span
+                                            th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'APPROVED'}"
+                                            class="badge bg-success rounded-pill px-3">Đã duyệt</span>
+                                        <span
+                                            th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'REJECTED'}"
+                                            class="badge bg-danger rounded-pill px-3">Từ chối</span>
+                                        <span th:if="${req.upgradeStatus == null}"
+                                            class="badge bg-secondary rounded-pill px-3">N/A</span>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted"
+                                            th:text="${req.upgradeReason ?: 'N/A'}">Reason</span>
+                                    </td>
+                                    <td>
+                                        <a th:if="${req.upgradeProof != null}" th:href="${req.upgradeProof}"
+                                            target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                                            <i class="bi bi-eye me-1"></i> Xem
+                                        </a>
+                                        <span th:if="${req.upgradeProof == null}" class="small text-muted">N/A</span>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted"
+                                            th:text="${req.updatedAt != null ? #temporals.format(req.updatedAt, 'dd/MM/yyyy HH:mm') : 'N/A'}">Date</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <!-- PENDING Status: Show Approve/Reject -->
+                                        <div th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'PENDING'}"
+                                            class="d-flex justify-content-end gap-2">
+                                            <form th:action="@{/admin/upgrade-requests/approve/{id}(id=${req.id})}"
+                                                method="post"
+                                                onsubmit="return confirm('Bạn có chắc chắn muốn phê duyệt người dùng này thành Chủ Homestay?')">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> Duyệt
+                                                </button>
+                                            </form>
+                                            <form th:action="@{/admin/upgrade-requests/reject/{id}(id=${req.id})}"
+                                                method="post"
+                                                onsubmit="return confirm('Bạn có chắc chắn muốn từ chối yêu cầu này?')">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-danger rounded-pill px-3 py-1">
+                                                    <i class="bi bi-x-circle-fill me-1"></i> Từ chối
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <!-- APPROVED Status: Show Revoke -->
+                                        <div th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'APPROVED'}"
+                                            class="d-flex justify-content-end">
+                                            <form th:action="@{/admin/upgrade-requests/revoke/{id}(id=${req.id})}"
+                                                method="post"
+                                                onsubmit="return confirm('Bạn có chắc chắn muốn hủy duyệt và hạ quyền người dùng này về USER?')">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-warning rounded-pill px-3 py-1">
+                                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Hủy duyệt
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <!-- REJECTED Status: Show message -->
+                                        <div th:if="${req.upgradeStatus != null and req.upgradeStatus.name() == 'REJECTED'}"
+                                            class="small text-muted text-center fst-italic">
+                                            - Đã từ chối -
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- jQuery (required for DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/2.3.6/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.0/js/dataTables.responsive.min.js"></script>
+    <script th:inline="none">
+        $(document).ready(function () {
+            $('.datatable').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/vi.json'
+                },
+                searching: false,
+                responsive: true,
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tất cả"]],
+                order: [[0, 'desc']]
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

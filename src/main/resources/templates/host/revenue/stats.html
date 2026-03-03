@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống Kê Doanh Thu - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .gradient-dark {
+            background: linear-gradient(135deg, #212529 0%, #343a40 100%);
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 1rem;
+        }
+
+        @media print {
+
+            .sidebar,
+            .btn-group,
+            .filters-card,
+            .btn-download,
+            .animate__animated {
+                display: none !important;
+            }
+
+            .main-content {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Fix invisibility on page 2 - disable transparency effects for print */
+            .text-transparent {
+                color: inherit !important;
+                -webkit-text-fill-color: initial !important;
+            }
+
+            .bg-clip-text {
+                background-clip: unset !important;
+                -webkit-background-clip: unset !important;
+                background-image: none !important;
+            }
+
+            .bg-gradient-blue-indigo,
+            .bg-blue-indigo {
+                background: #0d6efd !important;
+                /* Solid color fallback */
+                color: white !important;
+            }
+
+            .card {
+                break-inside: avoid;
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                margin-bottom: 2rem !important;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                color: #000 !important;
+            }
+
+            .badge {
+                border: 1px solid #000 !important;
+                color: #000 !important;
+                background: transparent !important;
+            }
+
+            canvas {
+                max-width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 main-content">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-success bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-graph-up-arrow fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-success text-transparent bg-clip-text">Thống Kê Doanh
+                                    Thu</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">HOÀN TIỀN & DOANH THU</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Phân tích hiệu suất kinh doanh, dòng tiền và lợi nhuận
+                                của các homestay bạn sở hữu.</p>
+                        </div>
+                    </div>
+                    <div class="btn-group shadow-sm rounded-pill p-1 bg-white border">
+                        <a th:href="@{/homestay/revenue(viewType='monthly')}"
+                            class="btn btn-sm rounded-pill px-4 py-2 fw-medium"
+                            th:classappend="${viewType == 'monthly' ? 'btn-success shadow-sm' : 'btn-light border-0'}">Theo
+                            Tháng</a>
+                        <a th:href="@{/homestay/revenue(viewType='all')}"
+                            class="btn btn-sm rounded-pill px-4 py-2 fw-medium"
+                            th:classappend="${viewType == 'all' ? 'btn-success shadow-sm' : 'btn-light border-0'}">Toàn
+                            Bộ</a>
+                    </div>
+                </div>
+
+                <style>
+                    .bg-gradient-success {
+                        background: linear-gradient(135deg, #198754 0%, #157347 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Filters (Only show if monthly) -->
+                <div class="card p-4 mb-4 filters-card" th:if="${viewType == 'monthly'}">
+                    <form method="get" class="row g-3 align-items-end">
+                        <input type="hidden" name="viewType" value="monthly">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-muted">Năm</label>
+                            <select name="year" class="form-select rounded-pill shadow-sm">
+                                <option th:each="y : ${#numbers.sequence(2023, 2026)}" th:value="${y}" th:text="${y}"
+                                    th:selected="${y == year}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-muted">Tháng</label>
+                            <select name="month" class="form-select rounded-pill shadow-sm">
+                                <option th:each="m : ${#numbers.sequence(1, 12)}" th:value="${m}"
+                                    th:text="'Tháng ' + ${m}" th:selected="${m == month}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success rounded-pill w-100 shadow">Xem báo cáo</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <!-- Biểu đồ cơ cấu theo homestay -->
+                    <div class="col-lg-4">
+                        <div class="card p-4 h-100">
+                            <h5 class="fw-bold mb-4">Cơ Cấu Theo Homestay</h5>
+                            <div style="height: 250px;">
+                                <canvas id="revenuePieChart"></canvas>
+                                <div id="noDataMessage"
+                                    class="h-100 d-none flex-column align-items-center justify-content-center text-muted">
+                                    <i class="bi bi-pie-chart fs-1 mb-2"></i>
+                                    <p>Không có dữ liệu</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ phân bổ phí và thực nhận -->
+                    <div class="col-lg-4">
+                        <div class="card p-4 h-100 text-center">
+                            <h5 class="fw-bold mb-4">Phân Bổ Hoa Hồng</h5>
+                            <div style="height: 250px;">
+                                <canvas id="allocationDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tổng kết -->
+                    <div class="col-lg-4">
+                        <div class="card p-4 h-100 gradient-dark text-white shadow-lg">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0"
+                                    th:text="${viewType == 'all' ? 'Tổng Kết Doanh Thu' : 'Tổng Kết Tháng ' + month}">
+                                    Tổng
+                                    Kết</h5>
+                                <div class="dropdown">
+                                    <button
+                                        class="btn btn-sm btn-outline-light dropdown-toggle rounded-pill btn-download"
+                                        type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                        <li><a class="dropdown-item" href="javascript:void(0)"
+                                                onclick="exportToExcel()"><i
+                                                    class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> Xuất
+                                                Excel (.csv)</a></li>
+                                        <li><a class="dropdown-item" href="javascript:void(0)"
+                                                onclick="exportToPDF()"><i
+                                                    class="bi bi-file-earmark-pdf me-2 text-danger"></i> Xuất PDF</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Tổng doanh thu</label>
+                                <h3 class="fw-bold mb-0 text-info"
+                                    th:text="${#numbers.formatDecimal(totalRevenue ?: 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                    0 VND</h3>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Hoa hồng hệ thống</label>
+                                <h4 class="fw-bold mb-0 text-warning"
+                                    th:text="${#numbers.formatDecimal(commission ?: 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                    0 VND</h4>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Tiền đã hoàn</label>
+                                <h4 class="fw-bold mb-0 text-danger"
+                                    th:text="${#numbers.formatDecimal(totalRefunds ?: 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                    0 VND</h4>
+                            </div>
+                            <hr class="border-secondary mb-3">
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Thực nhận sau phí & hoàn
+                                    tiền</label>
+                                <h2 class="fw-bold mb-0 text-success"
+                                    th:text="${#numbers.formatDecimal(netRevenue ?: 0, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                    0 VND</h2>
+                            </div>
+                            <p class="small text-white-50 mt-auto mb-0"><i class="bi bi-info-circle me-1"></i> Admin
+                                nhận 10% hoa hồng từ mỗi đơn đặt phòng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Homestay Breakdown Table -->
+                <div class="card p-0 overflow-hidden shadow-sm mb-4">
+                    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Phân Bổ Doanh Thu Theo Homestay</h5>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">Sắp xếp theo doanh thu</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Tên Homestay</th>
+                                    <th>Tổng Doanh Thu</th>
+                                    <th>Hoa Hồng</th>
+                                    <th class="text-end pe-4">Thực Nhận Của Chủ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${homestayRevenue}">
+                                    <td class="ps-4 fw-bold text-dark">
+                                        <i class="bi bi-house-door text-primary me-2"></i>
+                                        <span th:text="${entry.key}">Homestay Name</span>
+                                    </td>
+                                    <td
+                                        th:text="${#numbers.formatDecimal(entry.value, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                        0 VND</td>
+                                    <td class="text-warning fw-bold">
+                                        <span
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.1')), 0, 'COMMA', 0, 'POINT')} + ' VND'">0
+                                            VND</span>
+                                    </td>
+                                    <td class="text-end pe-4 text-success fw-bold">
+                                        <span
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.9')), 0, 'COMMA', 0, 'POINT')} + ' VND'">0
+                                            VND</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${homestayRevenue == null or #maps.isEmpty(homestayRevenue)}">
+                                    <td colspan="4" class="text-center py-4 text-muted">Không có dữ liệu homestay nào
+                                        phát sinh doanh thu</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Detail Table -->
+                <div class="card p-0 overflow-hidden shadow-sm">
+                    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"
+                            th:text="${viewType == 'all' ? 'Chi Tiết Thu Nhập Các Tháng' : 'Chi Tiết Thu Nhập Các Ngày'}">
+                            Bảng Chi Tiết</h5>
+                        <span class="badge bg-light text-dark border fw-normal"
+                            th:text="${viewType == 'all' ? 'Dữ liệu toàn thời gian' : 'Tháng ' + month + '/' + year}"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="revenueTable">
+                            <thead>
+                                <tr>
+                                    <th th:text="${viewType == 'all' ? 'Tháng/Năm' : 'Ngày'}">Thời gian</th>
+                                    <th>Doanh thu gộp</th>
+                                    <th>Hoa hồng (10%)</th>
+                                    <th class="text-end pe-4">Thực nhận</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Monthly Case -->
+                                <th:block th:if="${viewType == 'monthly'}">
+                                    <tr th:each="entry : ${dailyRevenue}"
+                                        th:if="${entry.value != null and entry.value > 0}">
+                                        <td class="ps-4 fw-bold" th:text="${'Ngày ' + entry.key}">Ngày 1</td>
+                                        <td
+                                            th:text="${#numbers.formatDecimal(entry.value, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                        <td class="text-warning"
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.1')), 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                        <td class="text-end pe-4 text-success fw-bold"
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.9')), 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                    </tr>
+                                    <tr th:if="${totalRevenue == null or totalRevenue == 0}">
+                                        <td colspan="4" class="text-center py-5 text-muted">Không có dữ liệu trong tháng
+                                            này</td>
+                                    </tr>
+                                </th:block>
+                                <!-- All Case -->
+                                <th:block th:if="${viewType == 'all'}">
+                                    <tr th:each="entry : ${monthlyTrend}">
+                                        <td class="ps-4 fw-bold" th:text="${entry.key}">2024-01</td>
+                                        <td
+                                            th:text="${#numbers.formatDecimal(entry.value, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                        <td class="text-warning"
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.1')), 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                        <td class="text-end pe-4 text-success fw-bold"
+                                            th:text="${#numbers.formatDecimal(entry.value.multiply(new java.math.BigDecimal('0.9')), 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                            0 VND</td>
+                                    </tr>
+                                    <tr th:if="${monthlyTrend == null or #maps.isEmpty(monthlyTrend)}">
+                                        <td colspan="4" class="text-center py-5 text-muted">Chưa có dữ liệu hệ thống
+                                        </td>
+                                    </tr>
+                                </th:block>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const viewType = /*[[${viewType}]]*/ 'monthly';
+
+            // --- 1. Biểu đồ cơ cấu theo Homestay ---
+            const ctxPie = document.getElementById('revenuePieChart').getContext('2d');
+            const homestayData = /*[[${homestayRevenue}]]*/ {};
+            const labelsPie = Object.keys(homestayData);
+            const valuesPie = Object.values(homestayData);
+
+            if (labelsPie.length > 0) {
+                const colors = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6610f2', '#6f42c1', '#d63384', '#fd7e14', '#20c997', '#0dcaf0'];
+                new Chart(ctxPie, {
+                    type: 'pie',
+                    data: {
+                        labels: labelsPie,
+                        datasets: [{
+                            data: valuesPie,
+                            backgroundColor: colors.slice(0, labelsPie.length % colors.length),
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 10, font: { size: 11 } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let val = context.parsed;
+                                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        let pct = Math.round((val / total) * 100);
+                                        return context.label + ': ' + new Intl.NumberFormat('vi-VN').format(val) + ' VND (' + pct + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('revenuePieChart').classList.add('d-none');
+                document.getElementById('noDataMessage').classList.remove('d-none');
+                document.getElementById('noDataMessage').classList.add('d-flex');
+            }
+
+            // --- 2. Biểu đồ phân bổ tài chính (Phí vs Thực nhận) ---
+            const ctxDonut = document.getElementById('allocationDoughnutChart').getContext('2d');
+            const commission = /*[[${commission ?: 0}]]*/ 0;
+            const totalRevenue = /*[[${totalRevenue ?: 0}]]*/ 0;
+            const hostRevenue = totalRevenue - commission; // Host gets 90%
+
+            if (totalRevenue > 0) {
+                new Chart(ctxDonut, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Chủ nhà nhận (90%)', 'Admin nhận (10%)'],
+                        datasets: [{
+                            data: [hostRevenue, commission],
+                            backgroundColor: ['#198754', '#ffc107'],
+                            borderWidth: 5,
+                            borderColor: '#fff',
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 10, font: { size: 11 } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let val = context.parsed;
+                                        return context.label + ': ' + new Intl.NumberFormat('vi-VN').format(val) + ' VND';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        function exportToExcel() {
+            const viewType = /*[[${viewType}]]*/ 'monthly';
+            let csv = '\uFEFF';
+
+            if (viewType === 'all') {
+                csv += 'Tháng/Năm,Doanh thu gộp,Phí (10%),Thực nhận\n';
+                const trendData = /*[[${monthlyTrend}]]*/ {};
+                Object.entries(trendData).forEach(([key, value]) => {
+                    csv += `${key},${value},${value * 0.1},${value * 0.9}\n`;
+                });
+            } else {
+                csv += 'Ngày,Doanh thu gộp,Phí (10%),Thực nhận\n';
+                const dailyData = /*[[${dailyRevenue}]]*/ {};
+                Object.entries(dailyData).forEach(([day, value]) => {
+                    if (value > 0) {
+                        csv += `Ngày ${day},${value},${value * 0.1},${value * 0.9}\n`;
+                    }
+                });
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'bao-cao-doanh-thu-admin-' + (viewType === 'all' ? 'tong-quan' : 'thang') + '.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportToPDF() {
+            window.print();
+        }
+    </script>
+</body>
+
+</html>

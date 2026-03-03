@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều Khoản Sử Dụng - Homestay Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        .content-section {
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-house-door"></i> Homestay Booking
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Trang Chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/search">Tìm Kiếm</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/login">Đăng Nhập</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/register">Đăng Ký</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" href="/user/profile">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-link nav-link">Đăng Xuất</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-3">Điều Khoản Sử Dụng</h1>
+            <p class="lead">Các quy định và điều khoản khi sử dụng dịch vụ của chúng tôi</p>
+        </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="content-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-5">
+                            <h2 class="mb-4">1. Chấp Nhận Điều Khoản</h2>
+                            <p class="mb-4">
+                                Bằng việc truy cập và sử dụng trang web này, bạn đồng ý tuân thủ và bị ràng buộc bởi các điều khoản và điều kiện sử dụng được nêu trong tài liệu này. 
+                                Nếu bạn không đồng ý với bất kỳ phần nào của các điều khoản này, vui lòng không sử dụng dịch vụ của chúng tôi.
+                            </p>
+
+                            <h2 class="mb-4">2. Đăng Ký Tài Khoản</h2>
+                            <p class="mb-4">
+                                Khi đăng ký tài khoản, bạn cam kết cung cấp thông tin chính xác, đầy đủ và cập nhật. 
+                                Bạn có trách nhiệm bảo mật thông tin đăng nhập của mình và chịu trách nhiệm cho mọi hoạt động diễn ra dưới tài khoản của bạn.
+                            </p>
+
+                            <h2 class="mb-4">3. Đặt Phòng và Thanh Toán</h2>
+                            <p class="mb-4">
+                                Khi đặt phòng, bạn đồng ý thanh toán đầy đủ số tiền theo giá đã được niêm yết tại thời điểm đặt phòng. 
+                                Chúng tôi có quyền từ chối hoặc hủy đặt phòng nếu phát hiện gian lận hoặc thông tin không chính xác.
+                            </p>
+
+                            <h2 class="mb-4">4. Chính Sách Hủy và Hoàn Tiền</h2>
+                            <p class="mb-4">
+                                Chính sách hủy và hoàn tiền sẽ được áp dụng theo quy định cụ thể của từng homestay. 
+                                Vui lòng kiểm tra thông tin chi tiết trước khi xác nhận đặt phòng.
+                            </p>
+
+                            <h2 class="mb-4">5. Quyền và Trách Nhiệm của Người Dùng</h2>
+                            <p class="mb-4">
+                                Bạn có trách nhiệm sử dụng dịch vụ một cách hợp pháp và không được sử dụng dịch vụ cho bất kỳ mục đích bất hợp pháp nào. 
+                                Bạn không được phép can thiệp, phá hoại hoặc làm gián đoạn hoạt động của hệ thống.
+                            </p>
+
+                            <h2 class="mb-4">6. Quyền Sở Hữu Trí Tuệ</h2>
+                            <p class="mb-4">
+                                Tất cả nội dung trên trang web này, bao gồm nhưng không giới hạn ở văn bản, hình ảnh, logo, và phần mềm, 
+                                đều thuộc quyền sở hữu của chúng tôi hoặc các bên cấp phép và được bảo vệ bởi luật bản quyền.
+                            </p>
+
+                            <h2 class="mb-4">7. Giới Hạn Trách Nhiệm</h2>
+                            <p class="mb-4">
+                                Chúng tôi không chịu trách nhiệm cho bất kỳ thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc hậu quả nào phát sinh từ việc sử dụng 
+                                hoặc không thể sử dụng dịch vụ của chúng tôi.
+                            </p>
+
+                            <h2 class="mb-4">8. Thay Đổi Điều Khoản</h2>
+                            <p class="mb-4">
+                                Chúng tôi có quyền thay đổi các điều khoản này bất cứ lúc nào. 
+                                Các thay đổi sẽ có hiệu lực ngay sau khi được đăng tải trên trang web. 
+                                Việc bạn tiếp tục sử dụng dịch vụ sau khi có thay đổi được coi là bạn đã chấp nhận các điều khoản mới.
+                            </p>
+
+                            <h2 class="mb-4">9. Liên Hệ</h2>
+                            <p class="mb-4">
+                                Nếu bạn có bất kỳ câu hỏi nào về các điều khoản này, vui lòng liên hệ với chúng tôi qua trang 
+                                <a href="/contact">Liên Hệ</a>.
+                            </p>
+
+                            <div class="alert alert-info mt-4">
+                                <strong>Lưu ý:</strong> Các điều khoản này có hiệu lực từ ngày bạn bắt đầu sử dụng dịch vụ của chúng tôi.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p>&copy; 2025 Homestay Booking. All rights reserved.</p>
+            <p>
+                <a href="/contact" class="text-white me-3">Liên Hệ</a>
+                <a href="/terms" class="text-white me-3">Điều Khoản</a>
+                <a href="/privacy" class="text-white">Chính Sách</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

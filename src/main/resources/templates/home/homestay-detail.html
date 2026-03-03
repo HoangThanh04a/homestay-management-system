@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head(${homestay.name})}"></head>
+
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Main Content -->
+    <div class="container my-5 pt-4">
+        <div class="row g-5">
+            <!-- Left: Images & Info -->
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a href="/search">Khám phá</a></li>
+                        <li class="breadcrumb-item active" th:text="${homestay.name}">Homestay Name</li>
+                    </ol>
+                </nav>
+
+                <h1 class="fw-bold mb-2" th:text="${homestay.name}">Homestay Name</h1>
+                <p class="text-muted fs-5 mb-4"><i
+                        class="bi bi-geo-alt-fill text-danger me-2"></i>[[${homestay.address}]], [[${homestay.city}]]
+                </p>
+
+                <!-- Gallery Carousel -->
+                <div id="homestayCarousel" class="carousel slide shadow-lg rounded-4 overflow-hidden mb-5"
+                    data-bs-ride="carousel">
+                    <!-- Indicators -->
+                    <div class="carousel-indicators"
+                        th:if="${homestay.images != null and homestay.images.contains(',')}">
+                        <button th:each="img, iterStat : ${#strings.arraySplit(homestay.images, ',')}" type="button"
+                            data-bs-target="#homestayCarousel" th:data-bs-slide-to="${iterStat.index}"
+                            th:class="${iterStat.first ? 'active' : ''}"
+                            th:aria-label="'Slide ' + ${iterStat.count}"></button>
+                    </div>
+
+                    <!-- Inner -->
+                    <div class="carousel-inner">
+                        <th:block th:if="${homestay.images != null and !#strings.isEmpty(homestay.images)}">
+                            <div th:each="img, iterStat : ${#strings.arraySplit(homestay.images, ',')}"
+                                th:class="${iterStat.first ? 'carousel-item active' : 'carousel-item'}">
+                                <img th:src="${img}" class="d-block w-100" style="height: 500px; object-fit: cover;"
+                                    alt="Homestay Image">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <span class="badge bg-dark bg-opacity-50 rounded-pill px-3 py-2">
+                                        <i class="bi bi-camera me-1"></i> Ảnh [[${iterStat.count}]] /
+                                        [[${#strings.arraySplit(homestay.images, ',').length}]]
+                                    </span>
+                                </div>
+                            </div>
+                        </th:block>
+                        <th:block th:unless="${homestay.images != null and !#strings.isEmpty(homestay.images)}">
+                            <div class="carousel-item active">
+                                <img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=80"
+                                    class="d-block w-100" style="height: 500px; object-fit: cover;" alt="Default Image">
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <!-- Controls -->
+                    <th:block th:if="${homestay.images != null and homestay.images.contains(',')}">
+                        <button class="carousel-control-prev" type="button" data-bs-target="#homestayCarousel"
+                            data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon p-3 bg-dark bg-opacity-25 rounded-circle"
+                                aria-hidden="true" style="width: 3rem; height: 3rem;"></span>
+                            <span class="visually-hidden">Trước</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#homestayCarousel"
+                            data-bs-slide="next">
+                            <span class="carousel-control-next-icon p-3 bg-dark bg-opacity-25 rounded-circle"
+                                aria-hidden="true" style="width: 3rem; height: 3rem;"></span>
+                            <span class="visually-hidden">Sau</span>
+                        </button>
+                    </th:block>
+                </div>
+
+                <div class="d-flex gap-4 mb-5 p-4 bg-white shadow-sm rounded-4 border">
+                    <div class="text-center px-3 border-end">
+                        <div class="small text-muted">Đánh giá</div>
+                        <div class="fw-bold fs-4 text-warning">
+                            <i class="bi bi-star-fill me-1"></i>[[${homestay.averageRating ?: '0.0'}]]
+                        </div>
+                    </div>
+                    <div class="text-center px-3 border-end">
+                        <div class="small text-muted">Lượt xem</div>
+                        <div class="fw-bold fs-4" th:text="${homestay.viewCount ?: 0}">0</div>
+                    </div>
+                    <div class="text-center px-3">
+                        <div class="small text-muted">Loại hình</div>
+                        <div class="fw-bold fs-4">Homestay</div>
+                    </div>
+                </div>
+
+                <h4 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary me-2"></i>Mô tả chi tiết</h4>
+                <div class="rich-text-content fs-5 text-muted lh-lg mb-5" th:utext="${homestay.description}">
+                    Mô tả đang được tải...
+                </div>
+
+                <h4 class="fw-bold mb-4">Đánh giá từ khách hàng</h4>
+                <div class="reviews-section" th:if="${reviews != null and !reviews.isEmpty()}">
+                    <div class="card border-0 bg-white p-4 rounded-4 mb-4 shadow-sm" th:each="review : ${reviews}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <img th:src="${review.user.avatar != null ? review.user.avatar : 'https://ui-avatars.com/api/?name=' + (review.user.fullName ?: review.user.username) + '&background=random&color=fff'}"
+                                    class="rounded-circle me-3 border" width="50" height="50" style="object-fit: cover;"
+                                    alt="Avatar">
+                                <div>
+                                    <div class="fw-bold text-dark"
+                                        th:text="${review.user.fullName ?: review.user.username}">User Name</div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        [[${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}]]
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="text-warning rating-stars">
+                                <i class="bi bi-star-fill"
+                                    th:each="i : ${#numbers.sequence(1, review.rating ?: 0)}"></i>
+
+                                <!-- Delete Button for Owner/Author -->
+                                <th:block sec:authorize="isAuthenticated()">
+                                    <form
+                                        th:if="${#authentication.name == homestay.host.username or #authentication.name == review.user.username}"
+                                        th:action="@{/reviews/delete}" method="post" class="d-inline ms-2"
+                                        onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?')">
+                                        <input type="hidden" name="reviewId" th:value="${review.id}">
+                                        <button type="submit"
+                                            class="btn btn-link text-danger p-0 border-0 align-baseline"
+                                            title="Xóa đánh giá">
+                                            <i class="bi bi-trash-fill small"></i>
+                                        </button>
+                                    </form>
+                                </th:block>
+                            </div>
+                        </div>
+
+                        <p class="mb-3 text-dark fs-6" style="white-space: pre-line;">&ldquo;<span
+                                th:text="${review.comment}">Review Comment</span>&rdquo;</p>
+
+                        <!-- Host Response -->
+                        <div th:if="${review.hostResponse != null and !#strings.isEmpty(review.hostResponse)}"
+                            class="mb-3 p-3 rounded-4 bg-light border-start border-4 border-success">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-success small">
+                                    <i class="bi bi-reply-fill me-1"></i> PHẢN HỒI CỦA CHỦ NHÀ
+                                </span>
+                                <small class="text-muted" th:if="${review.hostResponseAt != null}"
+                                    th:text="${#temporals.format(review.hostResponseAt, 'dd/MM/yyyy')}">
+                                    Date
+                                </small>
+                            </div>
+                            <p class="mb-0 text-dark small" th:text="${review.hostResponse}">Thanks for your review!</p>
+                        </div>
+
+                        <!-- Review Images -->
+                        <div th:if="${review.images != null and !#strings.isEmpty(review.images)}"
+                            class="d-flex flex-wrap gap-2 mb-2">
+                            <div th:each="img : ${#strings.arraySplit(review.images, ',')}"
+                                class="review-img-container">
+                                <img th:src="${img}" class="rounded border" width="100" height="100"
+                                    style="object-fit: cover; cursor: pointer;"
+                                    th:onclick="'window.open(this.src, \'_blank\')'" alt="Ảnh đánh giá">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${reviews == null or reviews.isEmpty()}"
+                    class="text-muted py-4 bg-light rounded-4 text-center">
+                    <i class="bi bi-chat-dots fs-3 d-block mb-2"></i>
+                    Chưa có đánh giá nào cho homestay này.
+                </div>
+            </div>
+
+            <!-- Right: Booking Widget -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-lg p-4 rounded-4 sticky-top" style="top: 100px; z-index: 10;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">Đặt chỗ ngay</h4>
+                        <div class="text-primary fw-bold fs-4">Homestay</div>
+                    </div>
+
+                    <form th:action="@{/homestays/{id}/book(id=${homestay.id})}" method="get">
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow mb-3">ĐẶT
+                            NGAY</button>
+                        <p class="text-center text-muted small">Cam kết không phát sinh chi phí ẩn</p>
+                    </form>
+
+                    <hr>
+
+                    <div class="d-flex align-items-center p-3 bg-info bg-opacity-10 rounded-3">
+                        <i class="bi bi-shield-check text-info fs-3 me-3"></i>
+                        <span class="small">Bảo vệ quyền lợi khách hàng 100% với chính sách hủy phòng linh hoạt của
+                            <strong>TripAI</strong>.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/common :: footer}"></div>
+
+    <!-- Room Styles -->
+    <style>
+        .room-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-width: 2px;
+        }
+
+        .room-card:hover:not(.disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .room-card.available {
+            border-color: #28a745 !important;
+            background-color: #f8fff9;
+        }
+
+        .room-card.available:hover {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .room-card.booked {
+            border-color: #dc3545 !important;
+            background-color: #fff8f8;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .room-card.selected {
+            border-color: #007bff !important;
+            background-color: #f0f8ff !important;
+            color: inherit !important;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+            transform: scale(1.02);
+            font-weight: bold;
+        }
+
+        .room-card.disabled {
+            pointer-events: none;
+        }
+
+        .room-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+    </style>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 bg-primary text-white py-3 px-4">
+                    <h5 class="modal-title fw-bold" id="bookingModalLabel">
+                        <i class="bi bi-calendar-check me-2"></i>Chọn ngày & Phòng
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Ngày nhận phòng</label>
+                            <input type="date" id="checkInDate"
+                                class="form-control rounded-pill px-3 shadow-sm border-light"
+                                th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Ngày trả phòng</label>
+                            <input type="date" id="checkOutDate"
+                                class="form-control rounded-pill px-3 shadow-sm border-light">
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" id="resetDates"
+                                class="btn btn-outline-secondary rounded-pill w-100 shadow-sm border-light"
+                                title="Xóa ngày">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3 d-flex justify-content-between align-items-center">
+                        <span>Danh sách phòng</span>
+                        <div class="d-flex gap-3 small fw-normal">
+                            <span><span class="badge bg-success">&nbsp;</span> Trống</span>
+                            <span><span class="badge bg-danger">&nbsp;</span> Đã đặt</span>
+                        </div>
+                    </h6>
+
+                    <div id="roomSelection" class="row g-3">
+                        <div class="col-12 text-center py-5 text-muted">
+                            <i class="bi bi-calendar-event fs-1 d-block mb-2"></i>
+                            Vui lòng chọn ngày để xem danh sách phòng trống.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" id="proceedBooking" class="btn btn-primary rounded-pill px-4 fw-bold shadow"
+                        disabled>
+                        Tiếp tục <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script th:inline="javascript">
+        $(document).ready(function () {
+            const homestayId = /*[[${homestay.id}]]*/ 0;
+            let selectedRoomId = null;
+
+            // Handle "Đặt Ngay" button - trigger modal instead of direct form
+            $('form[action*="/book"]').on('submit', function (e) {
+                e.preventDefault();
+                $('#bookingModal').modal('show');
+            });
+
+            // Date validation and fetch availability
+            $('#checkInDate, #checkOutDate').on('change', function () {
+                const checkIn = $('#checkInDate').val();
+                const checkOut = $('#checkOutDate').val();
+
+                if (checkIn && checkOut) {
+                    if (new Date(checkOut) <= new Date(checkIn)) {
+                        alert('Ngày trả phòng phải sau ngày nhận phòng!');
+                        $('#checkOutDate').val('');
+                        return;
+                    }
+                    fetchAvailability(checkIn, checkOut);
+                }
+            });
+
+            // Reset dates and rooms
+            $('#resetDates').on('click', function () {
+                $('#checkInDate').val('');
+                $('#checkOutDate').val('');
+                $('#roomSelection').html(`
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="bi bi-calendar-event fs-1 d-block mb-2"></i>
+                        Vui lòng chọn ngày để xem danh sách phòng trống.
+                    </div>
+                `);
+                selectedRoomId = null;
+                $('#proceedBooking').prop('disabled', true);
+            });
+
+            function fetchAvailability(checkIn, checkOut) {
+                $('#roomSelection').html('<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>');
+                selectedRoomId = null;
+                $('#proceedBooking').prop('disabled', true);
+
+                $.get(`/api/public/homestays/${homestayId}/rooms/availability`, {
+                    checkIn: checkIn,
+                    checkOut: checkOut
+                }).done(function (rooms) {
+                    renderRooms(rooms);
+                }).fail(function () {
+                    $('#roomSelection').html('<div class="col-12 text-center text-danger py-5">Lỗi khi tải dữ liệu. Vui lòng thử lại.</div>');
+                });
+            }
+
+            function renderRooms(rooms) {
+                let html = '';
+                if (!rooms || rooms.length === 0) {
+                    html = '<div class="col-12 text-center py-5 text-muted">Không tìm thấy phòng nào tại homestay này.</div>';
+                } else {
+                    rooms.forEach(room => {
+                        const isBooked = room.status === 'BOOKED' || room.status === 'MAINTENANCE';
+                        const statusClass = isBooked ? 'booked disabled' : 'available';
+                        const statusLabel = room.status === 'MAINTENANCE' ? 'Bảo trì' : (room.status === 'BOOKED' ? 'Đã đặt' : 'Trống');
+                        const price = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(room.price);
+
+                        html += `
+                            <div class="col-md-4">
+                                <div class="card room-card h-100 p-3 text-center border shadow-sm ${statusClass}" data-room-id="${room.id}">
+                                    <div class="fw-bold mb-0">${room.name}</div>
+                                    <div class="text-muted small mb-1">${room.roomType}</div>
+                                    <div class="text-primary small fw-bold mb-2">${price} / đêm</div>
+                                    <div class="room-badge bg-opacity-10 ${room.status === 'AVAILABLE' ? 'text-success bg-success' : 'text-danger bg-danger'}">
+                                        ${statusLabel}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                $('#roomSelection').html(html);
+
+                // Handle room click
+                $('.room-card:not(.disabled)').on('click', function () {
+                    const clickedRoomId = $(this).data('room-id');
+
+                    if (selectedRoomId === clickedRoomId) {
+                        // Unselect if clicking the same room
+                        $(this).removeClass('selected');
+                        selectedRoomId = null;
+                        $('#proceedBooking').prop('disabled', true);
+                    } else {
+                        // Select new room
+                        $('.room-card').removeClass('selected');
+                        $(this).addClass('selected');
+                        selectedRoomId = clickedRoomId;
+                        $('#proceedBooking').prop('disabled', false);
+                    }
+                });
+            }
+
+            // Handle Final Redirect
+            $('#proceedBooking').on('click', function () {
+                const checkIn = $('#checkInDate').val();
+                const checkOut = $('#checkOutDate').val();
+                if (selectedRoomId && checkIn && checkOut) {
+                    window.location.href = `/homestays/${homestayId}/book?roomId=${selectedRoomId}&checkIn=${checkIn}&checkOut=${checkOut}`;
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

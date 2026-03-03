@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Danh sách Đặt Phòng')}">
+
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-calendar-check"></i> Quản lý Đặt Phòng</h2>
+            <a th:href="@{/bookings/create}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Tạo Đặt Phòng Mới
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã Đặt Phòng</th>
+                            <th>Homestay</th>
+                            <th>Khách Hàng</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Số Đêm</th>
+                            <th>Tổng Tiền</th>
+                            <th>Thanh Toán</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="booking : ${bookings}">
+                            <td th:text="${booking.bookingCode}"></td>
+                            <td th:text="${booking.homestay.name}"></td>
+                            <td th:text="${booking.customer.fullName}"></td>
+                            <td th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${booking.numberOfNights}"></td>
+                            <td
+                                th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                            </td>
+                            <td>
+                                <span th:if="${booking.paid}" class="badge bg-success">Đã thanh toán</span>
+                                <span th:if="${!booking.paid}" class="badge bg-danger">Chưa thanh toán</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                    th:classappend="${booking.status.name() == 'CONFIRMED'} ? 'bg-success' : 
+                                                       (${booking.status.name() == 'CHECKED_IN'} ? 'bg-primary' : 
+                                                        (${booking.status.name() == 'CHECKED_OUT'} ? 'bg-secondary' : 
+                                                         (${booking.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-warning')))"
+                                    th:text="${booking.status}"></span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a th:href="@{/bookings/edit/{id}(id=${booking.id})}"
+                                        class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a th:if="${booking.status.name() == 'CONFIRMED'}"
+                                        th:href="@{/bookings/checkin/{id}(id=${booking.id})}"
+                                        class="btn btn-sm btn-info">
+                                        <i class="bi bi-box-arrow-in-right"></i> Check-in
+                                    </a>
+                                    <a th:if="${booking.status.name() == 'CHECKED_IN'}"
+                                        th:href="@{/bookings/checkout/{id}(id=${booking.id})}"
+                                        class="btn btn-sm btn-success">
+                                        <i class="bi bi-box-arrow-right"></i> Check-out
+                                    </a>
+                                    <a th:href="@{/bookings/delete/{id}(id=${booking.id})}"
+                                        class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Bạn có chắc muốn xóa đặt phòng này?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

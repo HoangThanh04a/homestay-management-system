@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Homestay - Chủ Nhà</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            padding: 0.5em 1em;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+
+        .homestay-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .room-badge {
+            background-color: #e7f3ff;
+            color: #007bff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #b3d7ff;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer !important;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-success bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-house-heart fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-success text-transparent bg-clip-text">Homestay Của Tôi</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">MY HOMESTAYS</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Quản lý danh sách các cơ sở lưu trú và theo dõi tình
+                                trạng vận hành hàng ngày.</p>
+                        </div>
+                    </div>
+                    <a th:href="@{/homestay/homestays/create}"
+                        class="btn btn-success rounded-pill px-4 py-2 shadow-sm fw-medium">
+                        <i class="bi bi-plus-lg me-2"></i> Thêm Homestay Mới
+                    </a>
+                </div>
+
+                <style>
+                    .bg-gradient-success {
+                        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Alerts -->
+                <div th:if="${message}"
+                    class="alert alert-success border-0 shadow-sm alert-dismissible fade show rounded-4 mb-4">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="card overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 datatable">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Thông tin Homestay</th>
+                                    <th>Địa Chỉ</th>
+                                    <th>Phòng / Trạng Thái</th>
+                                    <th>Trạng Thái Duyệt</th>
+                                    <th class="text-end pe-4">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(homestays)}">
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-house-exclamation fs-1 d-block mb-3"></i> Bạn chưa có homestay
+                                        nào
+                                    </td>
+                                </tr>
+                                <tr th:each="homestay : ${homestays}">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div
+                                                th:if="${homestay.images != null and !#strings.isEmpty(homestay.images)}">
+                                                <img th:src="${#strings.arraySplit(homestay.images, ',')[0]}"
+                                                    class="homestay-img me-3 shadow-sm" alt="Ảnh thu nhỏ">
+                                            </div>
+                                            <div th:unless="${homestay.images != null and !#strings.isEmpty(homestay.images)}"
+                                                class="homestay-img me-3 bg-light d-flex align-items-center justify-content-center border shadow-sm">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark" th:text="${homestay.name}"></div>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-star-fill text-warning me-1 small"></i>
+                                                    <span th:text="${homestay.averageRating ?: '0.0'}"></span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">
+                                        <div th:text="${homestay.city}" class="fw-bold text-dark">Thành phố</div>
+                                        <span class="d-block mt-1"
+                                            th:text="${#strings.abbreviate(homestay.address, 30) ?: 'Không rõ địa chỉ'}"></span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <div class="small fw-bold text-dark">
+                                                Tổng: <span th:text="${#lists.size(homestay.rooms)}">0</span>
+                                            </div>
+                                            <div class="d-flex gap-1 mt-1">
+                                                <span
+                                                    class="badge bg-success-subtle text-success p-1 px-2 border border-success-subtle"
+                                                    title="Phòng trống">
+                                                    <i class="bi bi-check-circle me-1"></i><span
+                                                        th:text="${#lists.size(homestay.rooms.?[status.name() == 'AVAILABLE'])}">0</span>
+                                                </span>
+                                                <span
+                                                    class="badge bg-primary-subtle text-primary p-1 px-2 border border-primary-subtle"
+                                                    title="Đang cho thuê">
+                                                    <i class="bi bi-calendar-check me-1"></i><span
+                                                        th:text="${#lists.size(homestay.rooms.?[status.name() == 'BOOKED'])}">0</span>
+                                                </span>
+                                                <span
+                                                    class="badge bg-danger-subtle text-danger p-1 px-2 border border-danger-subtle"
+                                                    title="Bảo trì">
+                                                    <i class="bi bi-tools me-1"></i><span
+                                                        th:text="${#lists.size(homestay.rooms.?[status.name() == 'MAINTENANCE'])}">0</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge"
+                                                th:classappend="${homestay.verificationStatus.name() == 'VERIFIED'} ? 'bg-success bg-opacity-10 text-success' : (${homestay.verificationStatus.name() == 'REJECTED'} ? 'bg-danger bg-opacity-10 text-danger' : 'bg-warning bg-opacity-10 text-warning')"
+                                                th:text="${homestay.verificationStatus.name() == 'VERIFIED' ? 'Đã duyệt' : (homestay.verificationStatus.name() == 'REJECTED' ? 'Từ chối' : 'Chờ duyệt')}"></span>
+
+                                            <!-- Button to trigger modal for rejected reason -->
+                                            <button th:if="${homestay.verificationStatus.name() == 'REJECTED'}"
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger p-1 rounded-circle border-0"
+                                                data-bs-toggle="modal"
+                                                th:data-bs-target="'#reasonModal' + ${homestay.id}"
+                                                title="Xem lý do từ chối">
+                                                <i class="bi bi-info-circle-fill"></i>
+                                            </button>
+
+                                            <!-- Modal for reason -->
+                                            <div th:if="${homestay.verificationStatus.name() == 'REJECTED'}"
+                                                class="modal fade" th:id="'reasonModal' + ${homestay.id}" tabindex="-1"
+                                                aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content border-0 shadow">
+                                                        <div class="modal-header bg-danger text-white border-0">
+                                                            <h5 class="modal-title"><i
+                                                                    class="bi bi-exclamation-triangle-fill me-2"></i>Lý
+                                                                Do Từ Chối</h5>
+                                                            <button type="button" class="btn-close btn-close-white"
+                                                                data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body p-4">
+                                                            <div class="alert alert-light border mb-0 text-dark">
+                                                                <p class="mb-2 fw-bold text-danger">Nội dung từ Admin:
+                                                                </p>
+                                                                <div
+                                                                    th:text="${homestay.verificationNotes ?: 'Không có ghi chú cụ thể. Vui lòng kiểm tra lại thông tin homestay.'}">
+                                                                </div>
+                                                            </div>
+                                                            <div class="mt-4 text-center">
+                                                                <p class="small text-muted mb-0">Bạn có thể chỉnh sửa
+                                                                    lại thông tin và chờ chúng tôi xét duyệt lại.</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-0 p-3">
+                                                            <button type="button"
+                                                                class="btn btn-light rounded-pill px-4"
+                                                                data-bs-dismiss="modal">Đóng</button>
+                                                            <a th:href="@{/homestay/homestays/edit/{id}(id=${homestay.id})}"
+                                                                class="btn btn-danger rounded-pill px-4">Chỉnh sửa
+                                                                ngay</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a th:href="@{/homestay/rooms/create(homestayId=${homestay.id})}"
+                                                class="btn btn-outline-success btn-action" title="Thêm Phòng">
+                                                <i class="bi bi-door-open"></i>
+                                            </a>
+                                            <a th:href="@{/homestay/homestays/edit/{id}(id=${homestay.id})}"
+                                                class="btn btn-outline-primary btn-action" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form th:action="@{/homestay/homestays/delete/{id}(id=${homestay.id})}"
+                                                method="post" class="d-inline" onpointerdown="event.stopPropagation()">
+                                                <input type="hidden" th:name="${_csrf.parameterName}"
+                                                    th:value="${_csrf.token}" />
+                                                <button type="submit" class="btn btn-outline-danger btn-action"
+                                                    onclick="return confirm('Bạn có chắc muốn xoá homestay này?');"
+                                                    title="Xoá">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- jQuery (required for DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/2.3.6/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.0/js/dataTables.responsive.min.js"></script>
+    <script th:inline="none">
+        $(document).ready(function () {
+            $('.datatable').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/vi.json'
+                },
+                searching: false,
+                responsive: true,
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tất cả"]],
+                order: [[0, 'desc']]
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

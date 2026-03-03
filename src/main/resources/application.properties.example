@@ -1,0 +1,54 @@
+spring.application.name=demo
+
+server.servlet.session.tracking-modes=cookie
+server.port = 8082
+
+# Database Configuration
+spring.datasource.url=jdbc:sqlserver://localhost:1433; databaseName=DoAnCuoiKy;encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=true;
+spring.datasource.username=YOUR_DB_USERNAME
+spring.datasource.password=YOUR_DB_PASSWORD
+spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+spring.jpa.hibernate.ddl-auto=update
+
+# Thymeleaf
+spring.thymeleaf.cache=false
+server.error.whitelabel.enabled=false
+
+# Logging
+logging.level.root=INFO
+logging.level.com.example.demo=INFO
+
+# OAuth2 Configuration
+spring.security.oauth2.client.registration.google.client-id=YOUR_GOOGLE_CLIENT_ID
+spring.security.oauth2.client.registration.google.client-secret=YOUR_GOOGLE_CLIENT_SECRET
+spring.security.oauth2.client.registration.google.scope=email,profile
+
+# MoMo Configuration
+momo.partner-code=MOMO
+momo.access-key=YOUR_ACCESS_KEY
+momo.secret-key=YOUR_SECRET_KEY
+momo.api-endpoint=https://test-payment.momo.vn/v2/gateway/api/create
+momo.return-url=http://localhost:8082/payment/momo-return
+momo.notify-url=http://localhost:8082/payment/momo-notify
+
+# Mail Configuration
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=YOUR_EMAIL@gmail.com
+spring.mail.password=YOUR_APP_PASSWORD
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+# Gemini AI Configuration
+gemini.api-key=YOUR_GEMINI_API_KEY
+gemini.api-url=https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent
+
+# Weather API Configuration
+weather.openmeteo.api-url=https://api.open-meteo.com/v1/forecast
+weather.openmeteo.geocoding-url=https://geocoding-api.open-meteo.com/v1/search
+weather.api-key=YOUR_WEATHER_API_KEY
+weather.api-url=https://api.openweathermap.org/data/2.5/weather
+
+# Web Configuration
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=10MB

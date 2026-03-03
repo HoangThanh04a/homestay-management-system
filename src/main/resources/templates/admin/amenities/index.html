@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Tiện Ích - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            padding: 0.5em 1em;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+
+        .amenity-icon {
+            font-size: 1.5rem;
+            color: #0d6efd;
+            width: 45px;
+            height: 45px;
+            background: rgba(13, 110, 253, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div
+                    class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-4 animate__animated animate__fadeIn">
+                    <div class="d-flex align-items-start gap-4">
+                        <div class="bg-yellow-orange bg-gradient shadow-lg rounded-4 p-3 d-flex align-items-center justify-content-center text-white"
+                            style="width: 64px; height: 64px;">
+                            <i class="bi bi-stars fs-2"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 fw-bold mb-1 text-dark d-flex align-items-center">
+                                <span class="bg-gradient-yellow-orange text-transparent bg-clip-text">Quản Lý Tiện
+                                    Ích</span>
+                                <span
+                                    class="ms-3 badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 small fw-medium"
+                                    style="font-size: 0.55em; letter-spacing: 0.5px;">FACILITIES</span>
+                            </h1>
+                            <p class="text-muted mb-0 lead fs-6">Cập nhật danh mục các tiện nghi cung cấp tại homestay
+                                toàn hệ thống.</p>
+                        </div>
+                    </div>
+                    <a th:href="@{/admin/amenities/create}"
+                        class="btn btn-primary rounded-pill px-4 py-2 shadow-sm fw-medium">
+                        <i class="bi bi-plus-lg me-2"></i> Thêm Tiện Ích Mới
+                    </a>
+                </div>
+
+                <style>
+                    .bg-yellow-orange {
+                        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+                    }
+
+                    .bg-gradient-yellow-orange {
+                        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+                    }
+
+                    .text-transparent {
+                        color: transparent;
+                    }
+
+                    .bg-clip-text {
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                    }
+                </style>
+
+                <!-- Alerts -->
+                <div th:if="${success}"
+                    class="alert alert-success border-0 shadow-sm alert-dismissible fade show rounded-4 mb-4">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}"
+                    class="alert alert-danger border-0 shadow-sm alert-dismissible fade show rounded-4 mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Amenities Table -->
+                <div class="card overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4" style="width: 80px;">Icon</th>
+                                    <th>Tên Tiện Ích</th>
+                                    <th>Loại</th>
+                                    <th>Mô Tả</th>
+                                    <th class="text-end pe-4">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(amenities)}">
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-list-task fs-1 d-block mb-3"></i> Chưa có dữ liệu tiện ích
+                                    </td>
+                                </tr>
+                                <tr th:each="amenity : ${amenities}">
+                                    <td class="ps-4">
+                                        <div class="amenity-icon shadow-sm">
+                                            <i
+                                                th:class="${amenity.icon != null ? amenity.icon : 'bi bi-app-indicator'}"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark" th:text="${amenity.name}">Name</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-primary border"
+                                            th:text="${amenity.type}">Loại</span>
+                                    </td>
+                                    <td class="text-muted small">
+                                        <span th:text="${#strings.abbreviate(amenity.description, 80) ?: 'N/A'}">Mô
+                                            tả</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a th:href="@{/admin/amenities/edit/{id}(id=${amenity.id})}"
+                                            class="btn btn-light btn-action text-warning"><i
+                                                class="bi bi-pencil"></i></a>
+                                        <form th:action="@{/admin/amenities/delete/{id}(id=${amenity.id})}"
+                                            method="post" onsubmit="return confirm('Xóa tiện ích này?');"
+                                            style="display: inline;">
+                                            <button type="submit" class="btn btn-light btn-action text-danger"><i
+                                                    class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Đặt Phòng - Partner Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .booking-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #00d2ff 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            margin-bottom: -2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #212529;
+            font-size: 1.1rem;
+        }
+
+        .badge-status {
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/homestay/bookings}" class="text-decoration-none">Quản
+                                Lý Đặt Phòng</a></li>
+                        <li class="breadcrumb-item active">Chi Tiết #<span th:text="${booking.bookingCode}">BK001</span>
+                        </li>
+                    </ol>
+                </nav>
+
+                <div class="booking-header shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="fw-bold mb-1">Mã Booking: <span th:text="${booking.bookingCode}">BK0001</span>
+                            </h2>
+                            <p class="mb-0 opacity-75">Ngày tạo: <span
+                                    th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        </div>
+                        <div class="text-end">
+                            <span th:if="${booking.status.name() == 'PENDING'}"
+                                class="badge bg-warning text-dark badge-status">Chờ Duyệt</span>
+                            <span th:if="${booking.status.name() == 'CONFIRMED'}"
+                                class="badge bg-success badge-status">Đã Xác Nhận</span>
+                            <span th:if="${booking.status.name() == 'CHECKED_IN'}" class="badge bg-info badge-status">Đã
+                                Check-in</span>
+
+                            <span th:if="${booking.status.name() == 'COMPLETED'}"
+                                class="badge bg-primary badge-status">Hoàn Thành</span>
+                            <span th:if="${booking.status.name() == 'CANCELLED'}"
+                                class="badge bg-danger badge-status">Đã Hủy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pt-5 px-4 pb-4">
+                    <div class="row g-4 mt-2">
+                        <!-- Thông tin Homestay -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4"><i class="bi bi-house-door-fill text-primary me-2"></i>Thông Tin
+                                Homestay</h5>
+                            <div class="ps-4">
+                                <div class="mb-3">
+                                    <span class="info-label">Homestay</span>
+                                    <div class="info-value" th:text="${booking.homestay.name}">Thanh Le Homestay</div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="info-label">Phòng</span>
+                                    <div class="info-value">
+                                        <span
+                                            th:text="${booking.room != null ? booking.room.roomNumber : 'Chưa gán phòng'}">Phòng
+                                            201</span>
+                                        <small class="text-muted ms-2" th:if="${booking.room != null}"
+                                            th:text="'(' + ${booking.room.roomType.name} + ')'"></small>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="info-label">Địa chỉ</span>
+                                    <div class="info-value text-muted small"
+                                        th:text="${booking.homestay.address + ', ' + booking.homestay.district + ', ' + booking.homestay.city}">
+                                        Địa chỉ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thông tin Khách hàng -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4"><i class="bi bi-person-fill text-primary me-2"></i>Thông Tin Khách
+                                Hàng</h5>
+                            <div class="ps-4">
+                                <div class="mb-3">
+                                    <span class="info-label">Họ tên</span>
+                                    <div class="info-value"
+                                        th:text="${booking.customer != null ? booking.customer.fullName : 'Khách vãng lai'}">
+                                        Nguyễn Văn A</div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="info-label">Số điện thoại</span>
+                                    <div class="info-value"
+                                        th:text="${booking.customer != null ? booking.customer.phone : 'N/A'}">
+                                        0987654321</div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="info-label">Email</span>
+                                    <div class="info-value"
+                                        th:text="${booking.customer != null ? booking.customer.email : 'N/A'}">
+                                        khach@example.com</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-5">
+
+                        <!-- Chi tiết lưu trú -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4"><i class="bi bi-calendar-range-fill text-primary me-2"></i>Chi Tiết
+                                Lưu Trú</h5>
+                            <div class="ps-4">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <span class="info-label">Ngày nhận phòng</span>
+                                        <div class="info-value"
+                                            th:text="${#temporals.format(booking.checkInDate, 'dd/MM/yyyy')}">27/12/2025
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <span class="info-label">Ngày trả phòng</span>
+                                        <div class="info-value"
+                                            th:text="${#temporals.format(booking.checkOutDate, 'dd/MM/yyyy')}">
+                                            28/12/2025</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <span class="info-label">Số đêm</span>
+                                        <div class="info-value" th:text="${booking.numberOfNights + ' đêm'}">1 đêm</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chi tiết thanh toán -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-4"><i class="bi bi-credit-card-fill text-primary me-2"></i>Thông Tin
+                                Thanh Toán</h5>
+                            <div class="ps-4">
+                                <div class="mb-3">
+                                    <span class="info-label">Tổng tiền doanh thu</span>
+                                    <div class="info-value text-success fs-3"
+                                        th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                        333,000 VND</div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="info-label">Trạng thái thanh toán</span>
+                                    <div class="info-value">
+                                        <span th:if="${booking.paid}" class="text-success"><i
+                                                class="bi bi-check-circle-fill me-1"></i>Đã thanh toán</span>
+                                        <span th:if="${!booking.paid}" class="text-danger"><i
+                                                class="bi bi-x-circle-fill me-1"></i>Chưa thanh toán</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-5 pt-4 border-top d-flex gap-2">
+                        <a th:href="@{/homestay/bookings}" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="bi bi-arrow-left me-2"></i>Quay lại
+                        </a>
+
+                        <!-- Duyệt -->
+                        <form th:if="${booking.status.name() == 'PENDING'}"
+                            th:action="@{/homestay/bookings/{id}/confirm(id=${booking.id})}" method="post">
+                            <button type="submit" class="btn btn-success rounded-pill px-4">Xác nhận đặt phòng</button>
+                        </form>
+
+                        <!-- Check-in -->
+                        <form th:if="${booking.status.name() == 'CONFIRMED'}"
+                            th:action="@{/homestay/bookings/{id}/checkin(id=${booking.id})}" method="post">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Xác nhận Check-in</button>
+                        </form>
+
+
+
+                        <!-- Từ chối -->
+                        <form th:if="${booking.status.name() == 'PENDING'}"
+                            th:action="@{/homestay/bookings/{id}/reject(id=${booking.id})}" method="post">
+                            <button type="submit" class="btn btn-outline-danger rounded-pill px-4"
+                                onclick="return confirm('Bạn chắc chắn muốn từ chối đặt phòng này?')">Từ chối</button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

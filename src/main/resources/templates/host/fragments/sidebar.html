@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Homestay Sidebar</title>
+</head>
+
+<body>
+    <nav th:fragment="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse"
+        style="min-height: 100vh; box-shadow: 4px 0 10px rgba(0,0,0,0.1); z-index: 1000;">
+        <div class="position-sticky pt-3">
+            <div class="text-center mb-4 px-3">
+                <a th:href="@{/homestay/dashboard}" class="text-decoration-none">
+                    <div
+                        class="py-3 px-2 rounded-4 bg-success bg-gradient shadow-lg text-white mb-3 d-flex align-items-center justify-content-center gap-2 brand-header">
+                        <i class="bi bi-house-heart-fill fs-3"></i>
+                        <h4 class="mb-0 fw-800 tracking-tight">Trip<span class="text-info">AI</span></h4>
+                    </div>
+                </a>
+                <style>
+                    .fw-800 {
+                        font-weight: 800;
+                    }
+
+                    .tracking-tight {
+                        letter-spacing: -1px;
+                    }
+
+                    .brand-header {
+                        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    }
+
+                    .brand-header:hover {
+                        transform: scale(1.02);
+                    }
+                </style>
+                <div
+                    class="d-flex align-items-center justify-content-center py-2 px-3 bg-secondary bg-opacity-25 rounded-pill text-white-50 mb-4 shadow-sm border border-white-10">
+                    <i class="bi bi-person-circle me-2 text-success"></i>
+                    <small sec:authentication="name" class="fw-bold text-white">Chủ Nhà</small>
+                </div>
+            </div>
+
+            <ul class="nav flex-column px-2">
+                <!-- Về Trang Chủ -->
+                <li class="nav-item mb-2">
+                    <a class="nav-link py-3 px-3 rounded-3 text-info d-flex align-items-center transition-all hover-white"
+                        th:href="@{/}">
+                        <i class="bi bi-house-door-fill me-3 fs-5"></i>
+                        <span class="fw-bold">Xem Trang Chủ</span>
+                    </a>
+                </li>
+
+                <!-- Dashboard -->
+                <li class="nav-item mb-2">
+                    <a class="nav-link py-3 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/dashboard}">
+                        <i class="bi bi-grid-1x2-fill me-3 fs-5"></i>
+                        <span>Bảng Điều Khiển</span>
+                    </a>
+                </li>
+
+                <div class="text-uppercase text-muted small fw-bold mt-4 mb-2 px-3"
+                    style="letter-spacing: 1px; font-size: 0.7rem;">Quản Lý Kinh Doanh</div>
+
+                <!-- My Homestays -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/homestays}">
+                        <i class="bi bi-houses me-3 fs-5"></i>
+                        <span>Homestay Của Tôi</span>
+                    </a>
+                </li>
+
+                <!-- Rooms -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/rooms}">
+                        <i class="bi bi-door-open me-3 fs-5"></i>
+                        <span>Quản Lý Phòng</span>
+                    </a>
+                </li>
+
+                <!-- Bookings -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/bookings}">
+                        <i class="bi bi-calendar-check me-3 fs-5"></i>
+                        <span>Quản Lý Đặt Phòng</span>
+                    </a>
+                </li>
+
+                <!-- Promotions -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/promotions}">
+                        <i class="bi bi-gift me-3 fs-5"></i>
+                        <span>Quản Lý Khuyến Mãi</span>
+                    </a>
+                </li>
+
+                <!-- Reviews -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/reviews}">
+                        <i class="bi bi-star me-3 fs-5"></i>
+                        <span>Đánh Giá Khách Hàng</span>
+                    </a>
+                </li>
+
+                <!-- Messages -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/messages}">
+                        <i class="bi bi-chat-dots me-3 fs-5"></i>
+                        <span>Tin Nhắn</span>
+                    </a>
+                </li>
+
+                <div class="text-uppercase text-muted small fw-bold mt-4 mb-2 px-3"
+                    style="letter-spacing: 1px; font-size: 0.7rem;">Tài Chính & Cá Nhân</div>
+
+                <!-- Revenue -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/revenue}">
+                        <i class="bi bi-graph-up-arrow me-3 fs-5"></i>
+                        <span>Thống Kê Doanh Thu</span>
+                    </a>
+                </li>
+
+                <!-- Profile -->
+                <li class="nav-item mb-1">
+                    <a class="nav-link py-2 px-3 rounded-3 text-white-50 d-flex align-items-center transition-all hover-white"
+                        th:href="@{/homestay/profile}">
+                        <i class="bi bi-person-gear me-3 fs-5"></i>
+                        <span>Hồ Sơ Của Tôi</span>
+                    </a>
+                </li>
+
+                <hr class="bg-white opacity-25 mx-3">
+
+                <!-- Logout -->
+                <li class="nav-item mb-2">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"
+                            class="nav-link py-2 px-3 rounded-3 text-danger d-flex align-items-center btn btn-link w-100 text-start transition-all hover-danger">
+                            <i class="bi bi-box-arrow-right me-3 fs-5"></i>
+                            <span class="fw-bold">Đăng Xuất</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+        <style>
+            .nav-link.active {
+                background: linear-gradient(45deg, #198754, #157347) !important;
+                color: white !important;
+            }
+
+            .hover-white:hover {
+                color: white !important;
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .hover-danger:hover {
+                background-color: rgba(220, 53, 69, 0.1);
+            }
+
+            .transition-all {
+                transition: all 0.2s ease-in-out;
+            }
+
+            .sidebar {
+                background-color: #1a1d20 !important;
+            }
+        </style>
+    </nav>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && href !== '#') {
+                    // Exact match or sub-path match (e.g. /homestay/homestays/1 matches /homestay/homestays)
+                    if (currentPath === href || (href !== '/' && currentPath.startsWith(href) && (currentPath.length === href.length || currentPath[href.length] === '/'))) {
+                        link.classList.add('active', 'shadow');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

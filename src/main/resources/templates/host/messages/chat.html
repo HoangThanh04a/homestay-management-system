@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò chuyện với [[${partner.fullName}]] - TripAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-container {
+            height: 60vh;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 15px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            max-width: 75%;
+        }
+
+        .message-sent {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message-received {
+            margin-right: auto;
+        }
+
+        .message-content {
+            padding: 12px 18px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.95rem;
+        }
+
+        .message-sent .message-content {
+            background-color: #0d6efd;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-received .message-content {
+            background-color: #e9ecef;
+            color: #212529;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .avatar-small {
+            width: 35px;
+            height: 35px;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{host/fragments/sidebar :: sidebar}"></div>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="d-flex align-items-center mb-4">
+                    <a th:href="@{/homestay/messages}" class="btn btn-outline-secondary rounded-pill me-3">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div class="avatar-small me-2" th:text="${#strings.substring(partner.fullName, 0, 1)}">P</div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark" th:text="${partner.fullName}">Partner Name</h4>
+                        <small class="text-muted"
+                            th:text="${partner.role.name() == 'ADMIN' ? 'Hỗ trợ Admin' : 'Khách hàng'}">Role</small>
+                    </div>
+                </div>
+
+                <div class="card p-0 overflow-hidden">
+                    <div class="chat-container d-flex flex-column" id="chatContainer">
+                        <div th:each="msg : ${messages}" class="message"
+                            th:classappend="${msg.sender.id == currentUser.id} ? 'message-sent' : 'message-received'">
+                            <div class="message-content" th:text="${msg.content}">Message text</div>
+                            <div class="message-time" th:text="${#temporals.format(msg.createdAt, 'HH:mm, dd/MM')}">Time
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white border-top">
+                        <form th:action="@{/homestay/messages/send}" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="receiverId" th:value="${partner.id}">
+                            <input type="text" name="content" class="form-control rounded-pill px-4"
+                                placeholder="Nhập nội dung tin nhắn..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary rounded-circle shadow-sm"
+                                style="width: 45px; height: 45px;">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Auto scroll to bottom
+        window.onload = function () {
+            var chatContainer = document.getElementById("chatContainer");
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
